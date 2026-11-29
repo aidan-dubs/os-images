@@ -58,6 +58,11 @@ dnf:
     - adw-gtk3-theme
     - nautilus-python-devel
     - ffmpegthumbnailer
+    - papers
+    - papers-nautilus
+    - papers-previewer
+    - papers-thumbnailer
+    - sushi
     - ddcutil
     - speech-dispatcher-utils
     - speech-dispatcher
