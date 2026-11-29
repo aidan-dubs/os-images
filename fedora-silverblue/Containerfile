@@ -2,8 +2,6 @@ FROM quay.io/fedora/fedora-silverblue:45 as base
 
 ARG DNF_ARGS="--assumeyes --setopt=keepcache=1 --setopt=max_parallel_downloads=20"
 
-
-
 RUN echo -e "max_parallel_downloads=20" >> /etc/dnf/dnf.conf
 
 RUN mkdir -p /etc/flatpak/remotes.d && \
@@ -13,13 +11,6 @@ RUN systemctl disable flatpak-add-fedora-repos.service && \
     rm -f /usr/lib/systemd/system/flatpak-add-fedora-repos.service
 
 ARG DNF_REMOVE 
-
-
-# RUN --mount=type=cache,dst=/var/cache/ \
-#     --mount=type=cache,dst=/var/cache/libdnf5 \
-#     --mount=type=cache,dst=/var/log \
-#     dnf5 install $DNF_ARGS mesa-va-drivers-freeworld && \
-#     dnf5 swap $DNF_ARGS mesa-vulkan-drivers{,-freeworld}
 
 RUN --mount=type=cache,dst=/var/cache/ \
     --mount=type=cache,dst=/var/cache/libdnf5 \
