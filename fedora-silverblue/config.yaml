@@ -69,7 +69,7 @@ dnf:
     - steam
     - gamescope
     - mangohud
-    # - discord  Installed in Containerfile
+    - discord
     # # BTRfs
     - btrfs-progs
     - btrfsmaintenance
