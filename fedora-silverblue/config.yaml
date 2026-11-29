@@ -21,7 +21,7 @@ dnf:
     - ghostty
     - topgrade
     - morewaita-icon-theme
-    - rstudio-server
+    - rstudio-desktop
   base:
     # Basic CLI Tools
     - vim
