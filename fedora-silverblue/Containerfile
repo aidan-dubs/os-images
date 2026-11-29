@@ -14,18 +14,6 @@ RUN systemctl disable flatpak-add-fedora-repos.service && \
 
 ARG DNF_REMOVE 
 
-RUN --mount=type=cache,dst=/var/cache/ \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    dnf5 swap $DNF_ARGS ffmpeg-free ffmpeg --allowerasing
-
-RUN --mount=type=cache,dst=/var/cache/ \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    dnf5 install $DNF_ARGS \
-        --setopt="install_weak_deps=False" \
-        --exclude=PackageKit-gstreamer-plugin \
-        @multimedia
 
 # RUN --mount=type=cache,dst=/var/cache/ \
 #     --mount=type=cache,dst=/var/cache/libdnf5 \
@@ -69,16 +57,6 @@ RUN --mount=type=cache,dst=/var/cache \
       --set=repo_gpgcheck=1 \
       --set=gpgkey=https://pkgs.netbird.io/yum/repodata/repomd.xml.key
 
-# RUN --mount=type=cache,dst=/var/cache/ \
-#     --mount=type=cache,dst=/var/cache/libdnf5 \
-#     --mount=type=cache,dst=/var/log \
-#     dnf5 $DNF_ARGS config-manager addrepo --from-repofile=https://pkgs.tailscale.com/stable/fedora/tailscale.repo
-
-RUN --mount=type=cache,dst=/var/cache/ \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    dnf5 install $DNF_ARGS rpmfusion-\*-appstream-data
-
 RUN --mount=type=cache,dst=/var/cache/ \
     --mount=type=cache,dst=/var/cache/libdnf5 \
     --mount=type=cache,dst=/var/log \
@@ -92,6 +70,19 @@ RUN --mount=type=cache,dst=/var/cache/ \
     for copr in $DNF_COPRS; do \
         dnf5 $DNF_ARGS copr enable "$copr"; \
     done
+
+RUN --mount=type=cache,dst=/var/cache/ \
+    --mount=type=cache,dst=/var/cache/libdnf5 \
+    --mount=type=cache,dst=/var/log \
+    dnf5 swap $DNF_ARGS ffmpeg-free ffmpeg --allowerasing
+
+RUN --mount=type=cache,dst=/var/cache/ \
+    --mount=type=cache,dst=/var/cache/libdnf5 \
+    --mount=type=cache,dst=/var/log \
+    dnf5 install $DNF_ARGS \
+        --setopt="install_weak_deps=False" \
+        --exclude=PackageKit-gstreamer-plugin \
+        @multimedia
 
 ARG DNF_COPR_PACKAGES DNF_BASE 
 
