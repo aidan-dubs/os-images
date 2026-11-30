@@ -38,7 +38,7 @@ ARG VARIANTS
 RUN mkdir -p /usr/lib/image-builder/bootc
 
 RUN --mount=type=bind,source=./build-iso-yaml.sh,destination=/tmp/build-iso-yaml.sh \
-    /tmp/build-iso-yaml.sh
+    bash /tmp/build-iso-yaml.sh
 
 # some configuration for anaconda
 
