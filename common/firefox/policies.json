@@ -173,7 +173,7 @@
                 "Status": "default"
             },
             "sidebar.verticalTabs": {
-                "Value": false,
+                "Value": true,
                 "Status": "default"
             },
             "browser.theme.dark-private-windows": {

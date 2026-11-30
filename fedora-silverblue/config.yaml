@@ -75,6 +75,8 @@ dnf:
     - gamescope
     - mangohud
     - discord
+    - argyllcms
+    - colord
     # # BTRfs
     - btrfs-progs
     - btrfsmaintenance
