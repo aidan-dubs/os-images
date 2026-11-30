@@ -62,6 +62,27 @@ jobs:
           --build-arg-file ./${CONTEXT}/argfile.conf
           --target $TARGET -t "$REGISTRY/$OWNER/$IMAGE_NAME:latest"
           -f Containerfile ./${CONTEXT}/
+      - run: >
+          VAR="";
+          buildah push --digestfile ./digest${VAR:+-$VAR}
+          --compression-level 5
+          --compression-format zstd:chunked
+          "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}:latest";
+      - run: >
+          VAR="";
+          DIGEST=$(cat ./digest${VAR:+-$VAR})
+          REPO="$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}"
+          STAMP=$(date -u +%Y%m%d-%H%M%S)
+          skopeo copy --preserve-digests \
+          "docker://$REPO@$DIGEST" "docker://$REPO:$STAMP"
+      - run: >
+          VAR="";
+          cosign sign --yes
+          --key env://COSIGN_PRIVATE_KEY
+          "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}@$(cat ./digest${VAR:+-$VAR})";
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
       - run: |
           KVER=$(buildah inspect --format \
           '{{index .OCIv1.Config.Labels "ostree.linux"}}' \
