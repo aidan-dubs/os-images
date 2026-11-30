@@ -112,7 +112,8 @@ jobs:
             skopeo copy --preserve-digests \
             "docker://$REPO@$DIGEST" "docker://$REPO:$STAMP"
             cosign sign --yes \
-            --key env://COSIGN_PRIVATE_KEY
+            --key env://COSIGN_PRIVATE_KEY \
+            "$REPO@$DIGEST"
           done;
         env:
           COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}

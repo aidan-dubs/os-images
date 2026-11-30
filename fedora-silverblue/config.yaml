@@ -2,6 +2,10 @@
 dnf:
   remove:
     - "gnome-shell-extension-*"
+    - gnome-software
+    - gnome-system-monitor
+    - malcontent-control
+    - yelp
     - "f*-backgrounds*"
     - fedora-bookmarks
     - fedora-flathub-remote
@@ -163,11 +167,8 @@ gnome:
 flatpaks:
   - io.github.kolunmi.Bazaar
   - app.drey.Warp
-  - ca.desrt.dconf-editor
   - com.bitwarden.desktop
   - com.github.iwalton3.jellyfin-mpv-shim
-  - com.github.tchx84.Flatseal
-  - com.mattjakeman.ExtensionManager
   - com.spotify.Client
   - com.todoist.Todoist
   - io.github.diegopvlk.Cine
