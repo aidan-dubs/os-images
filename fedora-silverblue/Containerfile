@@ -236,7 +236,7 @@ RUN sed -i 's/^#\?AutomaticUpdatePolicy=.*/AutomaticUpdatePolicy=stage/' /etc/rp
 RUN systemctl enable rpm-ostreed-automatic.timer
 
 
-COPY --from=common --mode=0644 kargs.d/10-plymouth /usr/lib/bootc/kargs.d/10-plymouth
+COPY --from=common --chmod=0644 kargs.d/10-plymouth /usr/lib/bootc/kargs.d/10-plymouth
 
 RUN --mount=type=bind,from=common,source=scripts/,destination=/build,relabel=shared \
     bash /build/initramfs.sh
