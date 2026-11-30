@@ -59,6 +59,7 @@ dnf:
     - kubernetes-client
     - helm
     - sqlite
+    - certbot
     # Git Tools
     - git
     - git-lfs
