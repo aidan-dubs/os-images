@@ -68,8 +68,8 @@ jobs:
           --compression-level 5
           --compression-format zstd:chunked
           "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}:latest";
-      - run: >
-          VAR="";
+      - run: |
+          VAR=""
           DIGEST=$(cat ./digest${VAR:+-$VAR})
           REPO="$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}"
           STAMP=$(date -u +%Y%m%d-%H%M%S)
