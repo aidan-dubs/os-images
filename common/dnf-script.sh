@@ -1,16 +1,13 @@
 #!/bin/bash
 DNF_ARGS="--assumeyes --setopt=keepcache=1 --setopt=max_parallel_downloads=20"
 
-
-
 echo -e "max_parallel_downloads=20" >> /etc/dnf/dnf.conf
-
 
 dnf5 install $DNF_ARGS https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm
 
 rpm --import https://packages.microsoft.com/keys/microsoft.asc
 
-dnf $DNF_ARGS config-manager addrepo \
+dnf5 $DNF_ARGS config-manager addrepo \
     --id=code \
     --save-filename=vscode \
     --set=name="Visual Studio Code" \
@@ -19,7 +16,7 @@ dnf $DNF_ARGS config-manager addrepo \
     --set=gpgcheck=1 \
     --set=gpgkey=https://packages.microsoft.com/keys/microsoft.asc
 
-dnf $DNF_ARGS config-manager addrepo \
+dnf5 $DNF_ARGS config-manager addrepo \
     --id=netbird \
     --save-filename=netbird \
     --set=name="netbird" \
