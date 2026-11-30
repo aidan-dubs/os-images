@@ -235,6 +235,12 @@ run cat /etc/containers/registries.d/forgejo.yaml
 RUN sed -i 's/^#\?AutomaticUpdatePolicy=.*/AutomaticUpdatePolicy=stage/' /etc/rpm-ostreed.conf
 RUN systemctl enable rpm-ostreed-automatic.timer
 
+
+COPY --from=common --mode=0644 kargs.d/10-plymouth /usr/lib/bootc/kargs.d/10-plymouth
+
+RUN --mount=type=bind,from=common,source=scripts/,destination=/build,relabel=shared \
+    bash /build/initramfs.sh
+
 RUN bootc container lint
 
 FROM base AS nvidia
