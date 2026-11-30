@@ -146,6 +146,8 @@ dnf:
     - code
     - torbrowser-launcher
     - google-chrome-stable
+    - zstd
+    - libzstd
     # - tailscale
   latex:
     - texlive-scheme-basic
