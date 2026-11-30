@@ -3,6 +3,7 @@
         "PopupBlocking": {
             "Default": false
         },
+        "NoDefaultBookmarks": true,
         "Containers": {
             "Default": [
                 {
@@ -206,52 +207,27 @@
             "addon@darkreader.org": {
                 "installation_mode": "force_installed",
                 "private_browsing": true,
-                "default_area": "menu"
+                "default_area": "menupanel"
             },
             "{f282d54d-83cc-45f5-b3e5-65888de1682b}": {
                 "installation_mode": "force_installed",
-                "default_area": "menu"
+                "default_area": "menupanel"
             },
             "markdown-here-webext@adam.pritchard": {
                 "installation_mode": "force_installed",
-                "default_area": "menu"
+                "default_area": "menupanel"
             },
             "support@todoist.com": {
                 "installation_mode": "force_installed",
-                "default_area": "menu"
+                "default_area": "menupanel"
             },
             "{c2c003ee-bd69-42a2-b0e9-6f34222cb046}": {
                 "installation_mode": "force_installed",
-                "default_area": "menu"
+                "default_area": "menupanel"
             }
         },
         "DisplayMenuBar": "default-off",
         "DisableSetDesktopBackground": true,
-        "AIChatbot": {
-            "Providers": {
-                "BuiltIn": {
-                    "Anthropic Claude": false,
-                    "ChatGPT": false,
-                    "Copilot": false,
-                    "Google Gemini": false,
-                    "HuggingChat": false,
-                    "Mistral Vibe": false,
-                    "localhost": false
-                },
-                "Default": "Prompt",
-                "Add": [
-                    {
-                        "url": "https://prompt.aidan-w.dev",
-                        "name": "Prompt",
-                        "id": "prompt",
-                        "iconUrl": "https://prompt.aidan-w.dev/static/favicon.png"
-                    }
-                ]
-            },
-            "Prompts": {
-                "Enabled": false
-            }
-        },
         "AIControls": {
             "Default": {
                 "Value": "blocked",
@@ -266,13 +242,6 @@
                 "Locked": false
             }
         },
-        "GenerativeAI": {
-            "Enabled": true,
-            "Chatbot": true,
-            "LinkPreviews": false,
-            "TabGroups": false,
-            "Locked": false
-        },
         "EncryptedMediaExtensions": {
             "Enabled": true,
             "Locked": true
@@ -282,18 +251,6 @@
         "StartDownloadsInTempDirectory": true,
         "ExtensionUpdate": true,
         "DisableFormHistory": true,
-        "Sync": {
-            "Addons": false,
-            "Addresses": false,
-            "Bookmarks": true,
-            "Enabled": true,
-            "History": true,
-            "Locked": true,
-            "OpenTabs": true,
-            "Passwords": false,
-            "PaymentMethods": false,
-            "Settings": false
-        },
         "DisableProfileRefresh": true,
         "DisableRemoteImprovements": true,
         "DisableTelemetry": true,
