@@ -171,6 +171,14 @@ RUN mkdir -p /usr/share/flatpak-manager \
 
 RUN systemctl enable flatpak-manager.service
 
+ADD --chown=root:root --chmod=0644 \
+    https://raw.githubusercontent.com/bitwarden/clients/main/apps/desktop/resources/com.bitwarden.desktop.policy \
+    /usr/share/polkit-1/actions/com.bitwarden.Bitwarden.policy
+
+
+COPY --from=common --chmod=0644 firefox/policies.json /etc/firefox/policies/policies.json
+
+
 COPY --from=cosign cosign.pub /etc/pki/containers/forgejo.pub
 
 ARG REGISTRY

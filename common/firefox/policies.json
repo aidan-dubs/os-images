@@ -1,0 +1,392 @@
+{
+    "policies": {
+        "PopupBlocking": {
+            "Default": false
+        },
+        "Containers": {
+            "Default": [
+                {
+                    "name": "Personal",
+                    "icon": "fingerprint",
+                    "color": "gray"
+                },
+                {
+                    "name": "work",
+                    "icon": "briefcase",
+                    "color": "blue"
+                },
+                {
+                    "name": "scratch",
+                    "icon": "tree",
+                    "color": "red"
+                }
+            ]
+        },
+        "Homepage": {
+            "URL": "about:newtab",
+            "Locked": false,
+            "StartPage": "previous-session",
+            "NewTabOnRestore": "True"
+        },
+        "NewTabPage": false,
+        "DisplayBookmarksToolbar": "newtab",
+        "Handlers": {
+            "mimeTypes": {
+                "image/png": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "image/jpeg": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "image/gif": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "image/webp": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "image/avif": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "image/bmp": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "image/tiff": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "image/svg+xml": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "application/json": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "application/xml": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "text/xml": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "text/csv": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "application/yaml": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "application/pdf": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                }
+            },
+            "extensions": {
+                "png": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "jpg": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "jpeg": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "gif": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "webp": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "svg": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "json": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "xml": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "csv": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "yaml": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "yml": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "pdf": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                }
+            },
+            "schemes": {
+                "mailto": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "vscode": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                },
+                "vscode-insiders": {
+                    "action": "useSystemDefault",
+                    "ask": false
+                }
+            }
+        },
+        "Preferences": {
+            "network.protocol-handler.external.zoommtg": {
+                "Value": false,
+                "Status": "locked"
+            },
+            "network.protocol-handler.external.zoomus": {
+                "Value": false,
+                "Status": "locked"
+            },
+            "network.IDN_show_punycode": {
+                "Value": true,
+                "Status": "locked"
+            },
+            "browser.tabs.warnOnClose": {
+                "Value": false,
+                "Status": "default"
+            },
+            "sidebar.verticalTabs": {
+                "Value": false,
+                "Status": "default"
+            },
+            "browser.theme.dark-private-windows": {
+                "Value": false,
+                "Status": "default"
+            },
+            "extensions.activeThemeID": {
+                "Value": "default-theme@mozilla.org",
+                "Status": "default"
+            },
+            "layout.css.prefers-color-scheme.content-override": {
+                "Value": 2,
+                "Status": "default"
+            }
+        },
+        "OverrideFirstRunPage": "",
+        "DNSOverHTTPS": {
+            "Enabled": false
+        },
+        "ExtensionSettings": {
+            "uBlock0@raymondhill.net": {
+                "installation_mode": "force_installed",
+                "private_browsing": true,
+                "default_area": "navbar"
+            },
+            "{446900e4-71c2-419f-a6a7-df9c091e268b}": {
+                "installation_mode": "force_installed",
+                "private_browsing": true,
+                "default_area": "navbar"
+            },
+            "addon@darkreader.org": {
+                "installation_mode": "force_installed",
+                "private_browsing": true,
+                "default_area": "menu"
+            },
+            "{f282d54d-83cc-45f5-b3e5-65888de1682b}": {
+                "installation_mode": "force_installed",
+                "default_area": "menu"
+            },
+            "markdown-here-webext@adam.pritchard": {
+                "installation_mode": "force_installed",
+                "default_area": "menu"
+            },
+            "support@todoist.com": {
+                "installation_mode": "force_installed",
+                "default_area": "menu"
+            },
+            "{c2c003ee-bd69-42a2-b0e9-6f34222cb046}": {
+                "installation_mode": "force_installed",
+                "default_area": "menu"
+            }
+        },
+        "DisplayMenuBar": "default-off",
+        "DisableSetDesktopBackground": true,
+        "AIChatbot": {
+            "Providers": {
+                "BuiltIn": {
+                    "Anthropic Claude": false,
+                    "ChatGPT": false,
+                    "Copilot": false,
+                    "Google Gemini": false,
+                    "HuggingChat": false,
+                    "Mistral Vibe": false,
+                    "localhost": false
+                },
+                "Default": "Prompt",
+                "Add": [
+                    {
+                        "url": "https://prompt.aidan-w.dev",
+                        "name": "Prompt",
+                        "id": "prompt",
+                        "iconUrl": "https://prompt.aidan-w.dev/static/favicon.png"
+                    }
+                ]
+            },
+            "Prompts": {
+                "Enabled": false
+            }
+        },
+        "AIControls": {
+            "Default": {
+                "Value": "blocked",
+                "Locked": true
+            },
+            "Translations": {
+                "Value": "available",
+                "Locked": false
+            },
+            "SidebarChatbot": {
+                "Value": "available",
+                "Locked": false
+            }
+        },
+        "GenerativeAI": {
+            "Enabled": true,
+            "Chatbot": true,
+            "LinkPreviews": false,
+            "TabGroups": false,
+            "Locked": false
+        },
+        "EncryptedMediaExtensions": {
+            "Enabled": true,
+            "Locked": true
+        },
+        "DefaultDownloadDirectory": "${home}/Downloads",
+        "PromptForDownloadLocation": true,
+        "StartDownloadsInTempDirectory": true,
+        "ExtensionUpdate": true,
+        "DisableFormHistory": true,
+        "Sync": {
+            "Addons": false,
+            "Addresses": false,
+            "Bookmarks": true,
+            "Enabled": true,
+            "History": true,
+            "Locked": true,
+            "OpenTabs": true,
+            "Passwords": false,
+            "PaymentMethods": false,
+            "Settings": false
+        },
+        "DisableProfileRefresh": true,
+        "DisableRemoteImprovements": true,
+        "DisableTelemetry": true,
+        "HardwareAcceleration": true,
+        "UserMessaging": {
+            "ExtensionRecommendations": false,
+            "FeatureRecommendations": false,
+            "UrlbarInterventions": false,
+            "SkipOnboarding": true,
+            "MoreFromMozilla": false,
+            "FirefoxLabs": false,
+            "Locked": true
+        },
+        "GoToIntranetSiteForSingleWordEntryInAddressBar": true,
+        "IPProtectionAvailable": false,
+        "AutofillAddressEnabled": false,
+        "AutofillCreditCardEnabled": false,
+        "OfferToSaveLogins": false,
+        "PasswordManagerEnabled": false,
+        "UseSystemPrintDialog": true,
+        "FirefoxSuggest": {
+            "WebSuggestions": true,
+            "SponsoredSuggestions": false,
+            "ImproveSuggest": false,
+            "Locked": true
+        },
+        "SearchBar": "unified",
+        "BlockAboutConfig": false,
+        "BlockAboutProfiles": true,
+        "BlockAboutSupport": true,
+        "BlockAboutAddons": false,
+        "BrowserDataBackup": {
+            "AllowBackup": true,
+            "AllowRestore": true
+        },
+        "DefaultBrowserSettingEnabled": true,
+        "ShowHomeButton": true,
+        "SkipTermsOfUse": true,
+        "SanitizeOnShutdown": {
+            "Cache": false,
+            "Cookies": false,
+            "FormData": false,
+            "History": false,
+            "Sessions": false,
+            "SiteSettings": false,
+            "Locked": false
+        },
+        "HttpsOnlyMode": "disallowed",
+        "SearchEngines": {
+            "Remove": [
+                "Bing",
+                "eBay",
+                "Perplexity"
+            ],
+            "PreventInstalls": true,
+            "Add": [
+                {
+                    "Name": "Google (No AI)",
+                    "Description": "Google Web results only, no AI Overviews",
+                    "Alias": "@g",
+                    "Method": "GET",
+                    "URLTemplate": "https://www.google.com/search?q={searchTerms}&udm=14",
+                    "SuggestURLTemplate": "https://www.google.com/complete/search?client=firefox&q={searchTerms}",
+                    "IconURL": "https://www.google.com/favicon.ico"
+                },
+                {
+                    "Name": "DuckDuckGo (No AI)",
+                    "Description": "DuckDuckGo with AI features disabled",
+                    "Alias": "@ddg",
+                    "Method": "GET",
+                    "URLTemplate": "https://noai.duckduckgo.com/?q={searchTerms}",
+                    "SuggestURLTemplate": "https://duckduckgo.com/ac/?q={searchTerms}&type=list",
+                    "IconURL": "https://duckduckgo.com/favicon.ico"
+                },
+                {
+                    "Name": "Google (AI Mode)",
+                    "Description": "Google AI Mode conversational search",
+                    "Alias": "@gmode",
+                    "Method": "GET",
+                    "URLTemplate": "https://www.google.com/search?q={searchTerms}&udm=50",
+                    "IconURL": "https://www.google.com/favicon.ico"
+                },
+                {
+                    "Name": "Duck.ai Chat",
+                    "Description": "DuckDuckGo AI chat",
+                    "Alias": "@duckai",
+                    "Method": "GET",
+                    "URLTemplate": "https://duckduckgo.com/?q={searchTerms}&ia=chat",
+                    "IconURL": "https://duckduckgo.com/favicon.ico"
+                }
+            ],
+            "Default": "DuckDuckGo (No AI)",
+            "VisualSearchEnabled": true
+        }
+    }
+}
