@@ -138,6 +138,8 @@ dnf:
     - libuv-devel
     # Installed from additional repos
     - code
+    - torbrowser-launcher
+    - google-chrome-stable
     # - tailscale
   latex:
     - texlive-scheme-basic
