@@ -2,14 +2,8 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "0 5 * * *"
-  push:
-    branches:
-      - main
-    paths:
-      - "fedora-silverblue/**"
-      - "cosign/**"
-      - ".forgejo/workflows/silverblue-build.yaml"
-      - ".forgejo/workflows/bootc-build.yaml"
+concurrency:
+  cancel-in-progress: false
 jobs:
   build:
     uses: ./.forgejo/workflows/bootc-build.yaml

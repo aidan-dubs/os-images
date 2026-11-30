@@ -177,6 +177,7 @@ ADD --chown=root:root --chmod=0644 \
 
 
 COPY --from=common --chmod=0644 firefox/policies.json /etc/firefox/policies/policies.json
+COPY --from=common --chmod=0644 systemd/resolved.conf /usr/lib/systemd/resolved.conf
 
 
 COPY --from=cosign cosign.pub /etc/pki/containers/forgejo.pub

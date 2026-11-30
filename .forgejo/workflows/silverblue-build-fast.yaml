@@ -1,0 +1,20 @@
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "fedora-silverblue/**"
+      - "cosign/**"
+      - ".forgejo/workflows/silverblue-build.yaml"
+      - ".forgejo/workflows/bootc-build.yaml"
+concurrency:
+  cancel-in-progress: false
+jobs:
+  build:
+    uses: ./.forgejo/workflows/bootc-build-fast.yaml
+    secrets: inherit
+    with:
+      image: silverblue
+      context: fedora-silverblue
+      variants: nvidia
