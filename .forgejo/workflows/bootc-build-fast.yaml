@@ -111,7 +111,7 @@ jobs:
             STAMP=$(date -u +%Y%m%d-%H%M%S)
             skopeo copy --preserve-digests \
             "docker://$REPO@$DIGEST" "docker://$REPO:$STAMP"
-            cosign sign --yes
+            cosign sign --yes \
             --key env://COSIGN_PRIVATE_KEY
           done;
         env:
