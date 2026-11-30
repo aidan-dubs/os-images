@@ -1,6 +1,7 @@
 FROM quay.io/fedora/fedora-bootc:45
 
 RUN dnf install -qy \
+    linux-firmware \
     anaconda \
     anaconda-webui \
     anaconda-install-img-deps \
@@ -10,6 +11,7 @@ RUN dnf install -qy \
     net-tools \
     grub2-efi-x64-cdboot \
     plymouth \
+    plymouth-system-theme \
     default-fonts-core-sans \
     default-fonts-other-sans \
     google-noto-sans-cjk-fonts
@@ -28,17 +30,36 @@ RUN mkdir -p /boot/efi && cp -ra /usr/lib/efi/*/*/EFI /boot/efi
 
 # some configuration for our ISO
 
+ARG TARGET
+ARG TAG="latest"
+
+ARG VARIANTS
+
 RUN mkdir -p /usr/lib/image-builder/bootc
 
-RUN cat <<EOF > /usr/lib/image-builder/bootc/iso.yaml
+RUN <<'SCRIPT'
+#!/bin/bash
+set -euo pipefail
+f=/usr/lib/image-builder/bootc/iso.yaml
+
+cat > "$f" <<EOF
 label: "Fedora-bootc-Installer"
 grub2:
   timeout: 5
   entries:
-    - name: "Install Fedora (bootc)"
-      linux: \${kernelpath} \${root} inst.webui
+    - name: "Install Fedora Silverblue (bootc)"
+      linux: \${kernelpath} \${root} inst.webui inst.ks=file:///usr/share/anaconda/kickstarts/base.ks
       initrd: \${initrdpath}
 EOF
+
+for VAR in $VARIANTS; do
+cat >> "$f" <<EOF
+    - name: "Install Fedora ${VAR^} (bootc)"
+      linux: \${kernelpath} \${root} inst.webui inst.ks=file:///usr/share/anaconda/kickstarts/${VAR}.ks
+      initrd: \${initrdpath}
+EOF
+done
+SCRIPT
 
 # some configuration for anaconda
 
@@ -48,15 +69,18 @@ COPY <<EOT /etc/anaconda/conf.d/10-installer.conf
 hidden_webui_pages = anaconda-screen-accounts
 EOT
 
-ARG TARGET
 
 RUN --mount=type=secret,id=ostree-auth,target=/tmp/ostree-auth.json \
     install -D -m 0600 /tmp/ostree-auth.json /etc/ostree/auth.json
 
 RUN test -n "$TARGET" || { echo "TARGET build argument must be set" >&2; exit 1; } && \
-    mkdir -p /usr/share/anaconda && \
-    printf 'bootc --source-imgref registry:%s --target-imgref %s\n' \
-        "$TARGET" "$TARGET" > /usr/share/anaconda/interactive-defaults.ks
+    mkdir -p /usr/share/anaconda/kickstarts && \
+    for VAR in "" $VARIANTS; do \
+        printf 'bootc --source-imgref registry:%s:%s --target-imgref %s:%s\n' \
+            "$TARGET${VAR:+-$VAR}" "$TAG" "$TARGET${VAR:+-$VAR}" "$TAG" \
+            > "/usr/share/anaconda/variants/${VAR:-base}.ks"; \
+    done
+
 
 # ---
 
