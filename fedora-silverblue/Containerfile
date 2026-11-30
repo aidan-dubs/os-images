@@ -190,7 +190,9 @@ ADD --chown=root:root --chmod=0644 \
 
 COPY --from=common --chmod=0644 firefox/policies.json /etc/firefox/policies/policies.json
 COPY --from=common --chmod=0644 systemd/resolved.conf /usr/lib/systemd/resolved.conf
+COPY --from=common --chmod=0644 syncthing/override.conf /usr/lib/systemd/user/syncthing.service.d/override.conf
 
+RUN systemctl --global enable syncthing.service
 
 COPY --from=cosign cosign.pub /etc/pki/containers/forgejo.pub
 
