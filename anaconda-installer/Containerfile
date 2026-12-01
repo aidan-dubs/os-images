@@ -26,9 +26,6 @@ RUN dnf clean all
 
 RUN mkdir -p /boot/efi && cp -ra /usr/lib/efi/*/*/EFI /boot/efi
 
-RUN --mount=type=bind,source=./build-iso-yaml.sh,destination=/tmp/build-iso-yaml.sh \
-    bash /tmp/build-iso-yaml.sh
-
 COPY conf.d /etc/anaconda/conf.d
 
 RUN --mount=type=secret,id=ostree-auth,target=/tmp/ostree-auth.json \
