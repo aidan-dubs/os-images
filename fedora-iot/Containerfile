@@ -2,7 +2,7 @@ FROM quay.io/fedora/fedora-iot:45 as base
 
 ARG DNF_REMOVE DNF_COPRS DNF_COPR_PACKAGES DNF_BASE DNF_LATEX DNF_FROM_URL GNOME_EXTENSIONS
 
-ARG DNF_ARGS="--assumeyes --setopt=keepcache=1 --setopt=max_parallel_downloads=20"
+ARG DNF_ARGS="--assumeyes --refresh --setopt=keepcache=1 --setopt=max_parallel_downloads=20"
 
 RUN echo -e "max_parallel_downloads=20" >> /etc/dnf/dnf.conf
 
@@ -161,7 +161,7 @@ RUN --mount=type=cache,dst=/var/cache/ \
     --mount=type=cache,dst=/var/cache/libdnf5 \
     --mount=type=cache,dst=/var/log \
     KVER="$(rpm -q kernel-core --qf '%{VERSION}-%{RELEASE}.%{ARCH}')" && \
-    dnf5 install $DNF_ARGS --setopt=tsflags=noscripts \
+    dnf5 install $DNF_ARGS --best --setopt=tsflags=noscripts \
         akmod-nvidia-580xx \
         xorg-x11-drv-nvidia-580xx-cuda \
         xorg-x11-drv-nvidia-580xx-cuda-libs \
