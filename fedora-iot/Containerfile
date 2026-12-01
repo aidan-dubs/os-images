@@ -59,11 +59,10 @@ RUN --mount=type=cache,dst=/var/cache/ \
 RUN --mount=type=cache,dst=/var/cache/ \
     --mount=type=cache,dst=/var/cache/libdnf5 \
     --mount=type=cache,dst=/var/log \
-    dnf5 install $DNF_ARGS netbird network-manager-netbird && \
+    SYSTEMD_OFFLINE=1 dnf5 install $DNF_ARGS netbird network-manager-netbird && \
     rpm -q netbird network-manager-netbird
 
-RUN netbird service install && \
-    systemctl enable \
+RUN systemctl enable \
         cockpit.socket \
         netbird.service \
         smartd.service \
