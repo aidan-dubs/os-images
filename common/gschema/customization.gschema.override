@@ -2,6 +2,9 @@
 favorite-apps=['org.mozilla.firefox.desktop', 'com.mitchellh.ghostty.desktop', 'com.bitwarden.desktop.desktop', 'md.obsidian.Obsidian.desktop', 'com.spotify.Client.desktop', 'com.todoist.Todoist.desktop', 'com.microsoft.VSCode.desktop', 'steam.desktop', 'discord.desktop', 'syncthing-ui.desktop', 'org.gnome.Nautilus.desktop', 'io.github.kolunmi.Bazaar.desktop', 'net.nokyan.Resources.desktop', 'org.gnome.Settings.desktop']
 disable-extension-version-validation=true
 
+[org.gnome.desktop.search-providers]
+enabled=['io.github.kolunmi.Bazaar.desktop']
+
 [org.gnome.desktop.privacy]
 remember-recent-files=true
 recent-files-max-age=1

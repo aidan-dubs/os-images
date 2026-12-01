@@ -105,6 +105,20 @@ RUN --mount=type=cache,dst=/var/cache/ \
             >> /usr/lib/tmpfiles.d/opt-fix.conf; \
     done
 
+RUN cat <<'EOF' >> /usr/lib64/R/etc/Rprofile.site
+local({
+    user_library <- file.path(
+        tools::R_user_dir("library", "data"),
+        paste0(R.version$major, ".", strsplit(R.version$minor, ".", fixed = TRUE)[[1]][1])
+    )
+    if (!dir.exists(user_library) &&
+        !dir.create(user_library, recursive = TRUE, showWarnings = FALSE)) {
+        stop("Unable to create user R library at ", user_library)
+    }
+    .libPaths(c(user_library, .libPaths()))
+})
+EOF
+
 ADD https://github.com/dpejoh/Adwaita-colors/archive/refs/heads/main.tar.gz /tmp/adwaita-colors-main.tar.gz
 
 RUN set -eux; \
@@ -213,7 +227,9 @@ COPY --from=common --chmod=0440 sudoers.d/pwfeedback /etc/sudoers.d/pwfeedback
 RUN systemctl --global enable syncthing.service
 
 COPY --from=common dconf/10-nightthemeswitcher /etc/dconf/db/local.d/10-nightthemeswitcher
+COPY --from=common dconf/20-auto-adwaita-colors /etc/dconf/db/local.d/20-auto-adwaita-colors
 COPY --from=common dconf/locks/10-nightthemeswitcher /etc/dconf/db/local.d/locks/10-nightthemeswitcher
+COPY --from=common dconf/locks/20-auto-adwaita-colors /etc/dconf/db/local.d/locks/20-auto-adwaita-colors
 RUN dconf update
 
 COPY --from=common gschema/ /usr/share/glib-2.0/schemas
