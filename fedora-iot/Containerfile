@@ -129,6 +129,7 @@ RUN --mount=type=cache,dst=/var/cache/ \
         vulkan-loader \
         vulkan-tools \
         "kernel-devel-${KVER}" && \
+    dnf5 upgrade $DNF_ARGS zstd && \
     akmods --force --kernels "${KVER}" && \
     modinfo -k "${KVER}" nvidia > /dev/null && \
     dracut --no-hostonly --kver "${KVER}" --reproducible --add ostree -f "/usr/lib/modules/${KVER}/initramfs.img"
@@ -173,6 +174,7 @@ RUN --mount=type=cache,dst=/var/cache/ \
         nvtop \
         zstd \
         "kernel-devel-${KVER}" && \
+    dnf5 upgrade $DNF_ARGS zstd && \
     akmods --force --kernels "${KVER}" && \
     modinfo -k "${KVER}" nvidia > /dev/null && \
     dracut --no-hostonly --kver "${KVER}" --reproducible --add ostree -f "/usr/lib/modules/${KVER}/initramfs.img"
