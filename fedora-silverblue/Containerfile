@@ -262,13 +262,15 @@ RUN --mount=type=cache,dst=/var/cache/ \
     --mount=type=cache,dst=/var/cache/libdnf5 \
     --mount=type=cache,dst=/var/log \
     dnf5 install $DNF_ARGS \
-         xorg-x11-drv-nvidia-cuda-libs \
-         xorg-x11-drv-nvidia-libs.i686 \
-         libva-nvidia-driver \
-         xorg-x11-drv-nvidia-power \
-         libva-utils \
-         vdpauinfo \
-         vulkan
+        xorg-x11-drv-nvidia-cuda \
+        xorg-x11-drv-nvidia-cuda-libs \
+        xorg-x11-drv-nvidia-libs.i686 \
+        libva-nvidia-driver \
+        xorg-x11-drv-nvidia-power \
+        libva-utils \
+        vdpauinfo \
+        nvtop \
+        vulkan
 
 RUN --mount=type=cache,dst=/var/cache/ \
     --mount=type=cache,dst=/var/cache/libdnf5 \
