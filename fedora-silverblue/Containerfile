@@ -15,7 +15,9 @@ ARG DNF_REMOVE
 RUN --mount=type=cache,dst=/var/cache/ \
     --mount=type=cache,dst=/var/cache/libdnf5 \
     --mount=type=cache,dst=/var/log \
-    dnf5 remove $DNF_ARGS $DNF_REMOVE
+    dnf5 remove $DNF_ARGS $DNF_REMOVE && \
+    printf '\nexcludepkgs=%s\n' "$(printf '%s' "$DNF_REMOVE" | tr ' ' ',')" \
+        >> /etc/dnf/dnf.conf
 
 RUN --mount=type=cache,dst=/var/cache \
     --mount=type=cache,dst=/var/cache/libdnf5 \

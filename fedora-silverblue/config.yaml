@@ -2,7 +2,6 @@
 dnf:
   remove:
     - "gnome-shell-extension-*"
-    - gnome-shell-extension-appindicator
     - gnome-software
     - gnome-system-monitor
     - malcontent-control
