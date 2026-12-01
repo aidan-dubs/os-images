@@ -1,9 +1,0 @@
-[org/gnome/desktop/privacy]
-remember-recent-files=true
-recent-files-max-age=1
-remove-old-trash-files=true
-remove-old-temp-files=true
-old-files-age=uint32 1
-
-[org/freedesktop/tracker3/miner/files]
-index-recursive-directories=['&DOCUMENTS', '&DOWNLOAD']

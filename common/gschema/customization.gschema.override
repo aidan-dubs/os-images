@@ -1,0 +1,21 @@
+[org.gnome.shell]
+favorite-apps=['org.mozilla.firefox.desktop', 'com.mitchellh.ghostty.desktop', 'com.bitwarden.desktop.desktop', 'md.obsidian.Obsidian.desktop', 'com.spotify.Client.desktop', 'com.todoist.Todoist.desktop', 'com.microsoft.VSCode.desktop', 'steam.desktop', 'discord.desktop', 'syncthing-ui.desktop', 'org.gnome.Nautilus.desktop', 'io.github.kolunmi.Bazaar.desktop', 'net.nokyan.Resources.desktop', 'org.gnome.Settings.desktop']
+disable-extension-version-validation=true
+
+[org.gnome.desktop.privacy]
+remember-recent-files=true
+recent-files-max-age=1
+remove-old-trash-files=true
+remove-old-temp-files=true
+old-files-age=1
+
+[org.freedesktop.Tracker3.Miner.Files]
+index-recursive-directories=['&DOCUMENTS', '&DOWNLOAD']
+
+[org.gnome.desktop.interface]
+gtk-theme='adw-gtk3'
+icon-theme='MoreWaita'
+
+# A non-empty list prevents GNOME Shell from seeding its default app folders.
+[org.gnome.desktop.app-folders]
+folder-children=['System', 'Utilities']

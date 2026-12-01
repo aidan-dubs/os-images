@@ -156,18 +156,16 @@ dnf:
     - https://storage.googleapis.com/minikube/releases/latest/minikube-latest.x86_64.rpm
 gnome:
   extensions:
-    - nightthemeswitcher@romainvigier.fr
-    - caffeine@patapon.info
-    - display-brightness-ddcutil@themightydeity.github.com
-    - appindicatorsupport@rgcjonas.gmail.com
-    - adwaita-colors-home@dpejoh
     - pip-on-top@rafostar.github.com
-    - legacyschemeautoswitcher@joshimukul29.gmail.com
     - blur-my-shell@aunetx
-    - nowplaying@epogonii.github.io
-    - places-menu@gnome-shell-extensions.gcampax.github.com
+    - caffeine@patapon.info
+    - nightthemeswitcher@romainvigier.fr
+    - display-brightness-ddcutil@themightydeity.github.com
+    - legacyschemeautoswitcher@joshimukul29.gmail.com
+    - AlphabeticalAppGrid@stuarthayhurst
+    - BetterTrayIcons@nexaknight.com
+    - auto-adwaita-colors@celiopy
 flatpaks:
-  - io.github.kolunmi.Bazaar
   - app.drey.Warp
   - com.bitwarden.desktop
   - com.github.iwalton3.jellyfin-mpv-shim
@@ -175,6 +173,7 @@ flatpaks:
   - com.todoist.Todoist
   - io.github.diegopvlk.Cine
   - io.github.finefindus.Hieroglyphic
+  - io.github.kolunmi.Bazaar
   - md.obsidian.Obsidian
   - net.ankiweb.Anki
   - net.nokyan.Resources
@@ -182,6 +181,8 @@ flatpaks:
   - org.freecad.FreeCAD
   - org.gimp.GIMP
   - org.gnome.Fractal
+  - org.gtk.Gtk3theme.adw-gtk3
+  - org.gtk.Gtk3theme.adw-gtk3-dark
   - org.inkscape.Inkscape
   - org.kde.krita
   - org.prismlauncher.PrismLauncher

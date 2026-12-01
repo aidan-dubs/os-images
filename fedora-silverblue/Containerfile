@@ -103,6 +103,18 @@ RUN --mount=type=cache,dst=/var/cache/ \
             >> /usr/lib/tmpfiles.d/opt-fix.conf; \
     done
 
+ADD https://github.com/dpejoh/Adwaita-colors/archive/refs/heads/main.tar.gz /tmp/adwaita-colors-main.tar.gz
+
+RUN set -eux; \
+    mkdir -p /tmp/adwaita-colors; \
+    tar -xzf /tmp/adwaita-colors-main.tar.gz --strip-components=1 \
+        -C /tmp/adwaita-colors; \
+    cd /tmp/adwaita-colors; \
+    ./setup -i -g -f; \
+    ./morewaita.sh; \
+    cd /; \
+    rm -rf /tmp/adwaita-colors /tmp/adwaita-colors-main.tar.gz
+
 
 RUN desktop-file-edit --set-key=NoDisplay --set-value=true /usr/share/applications/htop.desktop
 RUN desktop-file-edit --set-key=NoDisplay --set-value=true /usr/share/applications/java-25-openjdk-jconsole.desktop
@@ -160,6 +172,7 @@ RUN set -eu; \
       rm /tmp/ext.zip; \
       if [ -d "$DEST/schemas" ]; then glib-compile-schemas "$DEST/schemas"; fi; \
     done; \
+    test -f /usr/share/gnome-shell/extensions/auto-adwaita-colors@celiopy/metadata.json; \
     chmod -R u=rwX,go=rX /usr/share/gnome-shell/extensions/
 
 # Enable them by default for all users
@@ -195,8 +208,16 @@ COPY --from=common --chmod=0440 sudoers.d/pwfeedback /etc/sudoers.d/pwfeedback
 
 RUN systemctl --global enable syncthing.service
 
-COPY --from=common --chmod=0644 dconf/ /etc/dconf/
+COPY --from=common dconf/10-nightthemeswitcher /etc/dconf/db/local.d/10-nightthemeswitcher
+COPY --from=common dconf/locks/10-nightthemeswitcher /etc/dconf/db/local.d/locks/10-nightthemeswitcher
 RUN dconf update
+
+COPY --from=common gschema/ /usr/share/glib-2.0/schemas
+RUN glib-compile-schemas /usr/share/glib-2.0/schemas/
+
+
+
+
 
 COPY --from=cosign cosign.pub /etc/pki/containers/forgejo.pub
 
