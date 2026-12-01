@@ -10,19 +10,6 @@ COPY --from=common --chmod=0755 flatpak-manager/flatpak-manager.sh /usr/libexec/
 COPY --from=common flatpak-manager/flatpak-manager.service /usr/lib/systemd/system/flatpak-manager.service
 
 
-ARG FLATPAKS
-
-RUN mkdir -p /usr/share/flatpak-manager \
-    && printf '%s\n' $FLATPAKS > /usr/share/flatpak-manager/flatpaks.txt
-
-
-RUN systemctl enable flatpak-manager.service
-
-ADD --chown=root:root --chmod=0644 \
-    https://raw.githubusercontent.com/bitwarden/clients/main/apps/desktop/resources/com.bitwarden.desktop.policy \
-    /usr/share/polkit-1/actions/com.bitwarden.Bitwarden.policy
-
-
 COPY --from=common --chmod=0644 firefox/policies.json /etc/firefox/policies/policies.json
 COPY --from=common --chmod=0644 systemd/resolved.conf /usr/lib/systemd/resolved.conf
 COPY --from=common --chmod=0644 syncthing/override.conf /usr/lib/systemd/user/syncthing.service.d/override.conf
