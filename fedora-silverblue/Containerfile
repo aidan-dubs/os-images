@@ -289,4 +289,6 @@ RUN install -Dm644 /dev/stdin /usr/lib/bootc/kargs.d/00-nvidia.toml <<'EOF'
 kargs = ["rd.driver.blacklist=nouveau", "modprobe.blacklist=nouveau", "nvidia-drm.modeset=1" , "nvidia-drm.fbdev=1"]
 EOF
 
+ADD https://github.com/ublue-os/akmods/raw/main/certs/public_key.der /etc/pki/akmods/certs/akmods-ublue.der
+
 RUN bootc container lint
