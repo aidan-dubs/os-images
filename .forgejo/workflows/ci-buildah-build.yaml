@@ -27,8 +27,6 @@ jobs:
       - run: >
           buildah build
           --layers
-          --cache-from "$REGISTRY/$OWNER/$IMAGE_NAME/cache"
-          --cache-to "$REGISTRY/$OWNER/$IMAGE_NAME/cache"
           -t "$REGISTRY/$OWNER/$IMAGE_NAME:latest"
           -f .forgejo/ci-buildah/Containerfile
           .forgejo/ci-buildah
