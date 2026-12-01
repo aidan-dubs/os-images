@@ -6,7 +6,8 @@ disable-extension-version-validation=true
 resize-with-right-button=true
 
 [org.gnome.desktop.search-providers]
-enabled=['io.github.kolunmi.Bazaar.desktop']
+# Enable the Bazaar Flatpak and native Boxes search providers by default.
+enabled=['io.github.kolunmi.Bazaar.desktop', 'org.gnome.Boxes.desktop']
 
 [org.gnome.desktop.privacy]
 remember-recent-files=true

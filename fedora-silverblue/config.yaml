@@ -62,16 +62,21 @@ dnf:
     - adw-gtk3-theme
     - nautilus-python-devel
     - ffmpegthumbnailer
-    - papers
+    # Host integrations for the Papers Flatpak
     - papers-nautilus
     - papers-previewer
     - papers-thumbnailer
+    # Use the host libvirt session for Boxes and host-side automation
+    - gnome-boxes
     - sushi
     - ddcutil
     - speech-dispatcher-utils
     - speech-dispatcher
     - xdg-terminal-exec
     - iio-sensor-proxy
+    # Automatic timezone and timezone database
+    - geoclue2
+    - tzdata
     - waypipe
     - deskflow
     - syncthing
@@ -167,20 +172,31 @@ gnome:
     - auto-adwaita-colors@celiopy
 flatpaks:
   - app.drey.Warp
+  - com.belmoussaoui.Authenticator
   - com.bitwarden.desktop
+  - com.github.finefindus.eyedropper
   - com.github.iwalton3.jellyfin-mpv-shim
   - com.spotify.Client
   - com.todoist.Todoist
   - io.github.diegopvlk.Cine
+  - io.github.fabrialberio.pinapp
   - io.github.finefindus.Hieroglyphic
   - io.github.kolunmi.Bazaar
+  - io.gitlab.liferooter.TextPieces
   - md.obsidian.Obsidian
   - net.ankiweb.Anki
   - net.nokyan.Resources
   - org.blender.Blender
   - org.freecad.FreeCAD
   - org.gimp.GIMP
+  - org.gnome.Calendar
+  - org.gnome.Characters
   - org.gnome.Fractal
+  - org.gnome.Papers
+  - org.gnome.Showtime
+  - org.gnome.Weather
+  - org.gnome.clocks
+  - org.gnome.eog
   - org.gtk.Gtk3theme.adw-gtk3
   - org.gtk.Gtk3theme.adw-gtk3-dark
   - org.inkscape.Inkscape
