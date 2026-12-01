@@ -1,0 +1,13 @@
+[Unit]
+Description=Enroll LUKS volumes with TPM2
+Wants=plymouth-start.service
+After=systemd-cryptsetup.target plymouth-start.service
+Before=multi-user.target plymouth-quit.service
+ConditionPathExists=/dev/tpmrm0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/enroll-tpm2.sh
+
+[Install]
+WantedBy=multi-user.target

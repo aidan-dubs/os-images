@@ -134,8 +134,8 @@ RUN --mount=type=cache,dst=/var/cache/ \
 RUN --mount=type=cache,dst=/var/cache/ \
     --mount=type=cache,dst=/var/cache/libdnf5 \
     --mount=type=cache,dst=/var/log \
-    dnf5 install $DNF_ARGS \
-        netbird netbird-ui network-manager-netbird || true  && \
+    SYSTEMD_OFFLINE=1 dnf5 install $DNF_ARGS \
+        netbird netbird-ui network-manager-netbird && \
     rpm -q netbird netbird-ui network-manager-netbird
 
 # RUN --mount=type=cache,dst=/var/cache/ \
@@ -186,8 +186,9 @@ RUN set -eux; \
 
 
 COPY --from=common --chmod=0755 flatpak-manager/flatpak-manager.sh /usr/libexec/flatpak-manager.sh
-
 COPY --from=common flatpak-manager/flatpak-manager.service /usr/lib/systemd/system/flatpak-manager.service
+COPY --from=common --chmod=0755 luks/enroll-tpm2.sh /usr/libexec/enroll-tpm2.sh
+COPY --from=common luks/enroll-tpm2.service /usr/lib/systemd/system/enroll-tpm2.service
 
 
 ARG FLATPAKS
@@ -197,6 +198,7 @@ RUN mkdir -p /usr/share/flatpak-manager \
 
 
 RUN systemctl enable flatpak-manager.service
+RUN systemctl enable enroll-tpm2.service
 
 ADD --chown=root:root --chmod=0644 \
     https://raw.githubusercontent.com/bitwarden/clients/main/apps/desktop/resources/com.bitwarden.desktop.policy \
