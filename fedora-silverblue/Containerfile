@@ -223,6 +223,7 @@ ADD --chown=root:root --chmod=0644 \
 
 
 COPY --from=common --chmod=0644 firefox/policies.json /etc/firefox/policies/policies.json
+COPY --from=common --chmod=0644 vscode-policy.json /etc/vscode/policy.json
 COPY --from=common --chmod=0644 systemd/resolved.conf /usr/lib/systemd/resolved.conf
 COPY --from=common --chmod=0644 syncthing/override.conf /usr/lib/systemd/user/syncthing.service.d/override.conf
 COPY --from=common --chmod=0440 sudoers.d/pwfeedback /etc/sudoers.d/pwfeedback
