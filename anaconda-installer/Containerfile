@@ -26,45 +26,17 @@ RUN dnf clean all
 
 RUN mkdir -p /boot/efi && cp -ra /usr/lib/efi/*/*/EFI /boot/efi
 
-# ---
-
-# some configuration for our ISO
-
-ARG TARGET
-ARG TAG="latest"
-
-ARG VARIANTS
-
-RUN mkdir -p /usr/lib/image-builder/bootc
-
 RUN --mount=type=bind,source=./build-iso-yaml.sh,destination=/tmp/build-iso-yaml.sh \
     bash /tmp/build-iso-yaml.sh
 
-# some configuration for anaconda
-
-RUN mkdir -p /etc/anaconda/conf.d
-COPY <<EOT /etc/anaconda/conf.d/10-installer.conf
-[User Interface]
-hidden_webui_pages = anaconda-screen-accounts
-EOT
-
+COPY conf.d /etc/anaconda/conf.d
 
 RUN --mount=type=secret,id=ostree-auth,target=/tmp/ostree-auth.json \
     install -D -m 0600 /tmp/ostree-auth.json /etc/ostree/auth.json
 
-RUN test -n "$TARGET" || { echo "TARGET build argument must be set" >&2; exit 1; } && \
-    mkdir -p /usr/share/anaconda/kickstarts && \
-    for VAR in "" $VARIANTS; do \
-        printf 'bootc --source-imgref registry:%s:%s --target-imgref %s:%s\n' \
-            "$TARGET${VAR:+-$VAR}" "$TAG" "$TARGET${VAR:+-$VAR}" "$TAG" \
-            > "/usr/share/anaconda/kickstarts/${VAR:-base}.ks"; \
-    done
+COPY bootc/iso.yaml /usr/lib/image-builder/bootc/iso.yaml
 
-
-# ---
-
-# these things are normally performed by `lorax` to make `anaconda` work; this is the
-# bare minimum to get things to work
+COPY kickstarts /usr/share/anaconda/kickstarts
 
 RUN echo "install:x:0:0:root:/root:/usr/libexec/anaconda/run-anaconda" >> /etc/passwd && \
     echo "install::14438:0:99999:7:::" >> /etc/shadow && \

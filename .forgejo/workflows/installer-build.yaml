@@ -5,9 +5,9 @@ on:
     paths:
       - "anaconda-installer/**"
       - "cosign/**"
-      - ".forgejo/workflows/silverblue-installer.yaml"
+      - ".forgejo/workflows/installer-build.yaml"
 jobs:
-  silverblue-installer-build:
+  installer-build:
     runs-on: runner
     container:
       image: ${{ vars.CI_IMAGE }}
@@ -16,7 +16,7 @@ jobs:
       OWNER: ${{ vars.OWNER }}
       BOT_USER: ${{ vars.BOT_USER }}
       BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
-      IMAGE_NAME: silverblue-installer
+      IMAGE_NAME: installer
       BUILDAH_ISOLATION: chroot
       UPDATE_AUTHFILE: ./update-auth.json
     steps:
@@ -33,14 +33,18 @@ jobs:
             --password-stdin "$REGISTRY"
         env:
           UPDATE_TOKEN: ${{ secrets.UPDATE_TOKEN }}
+      - run: |
+          find ./anaconda-installer/kickstarts -type f -exec sh -c '
+            for file do
+              envsubst < "$file" > "$file.tmp" && mv "$file.tmp" "$file"
+            done
+          ' sh {} +
       - run: >
           buildah build
           --layers
           --cache-from "$REGISTRY/$OWNER/$IMAGE_NAME/cache"
           --cache-to "$REGISTRY/$OWNER/$IMAGE_NAME/cache"
           --build-context cosign=./cosign/
-          --build-arg "TARGET=$REGISTRY/$OWNER/silverblue"
-          --build-arg "VARIANTS=nvidia"
           --secret=id=ostree-auth,src="$UPDATE_AUTHFILE"
           -t "$REGISTRY/$OWNER/$IMAGE_NAME:latest"
           -f Containerfile ./anaconda-installer/

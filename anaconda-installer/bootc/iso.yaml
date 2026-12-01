@@ -1,0 +1,14 @@
+label: "Fedora-bootc-Installer"
+grub2:
+  timeout: 45
+  entries:
+    - name: "Install Fedora Silverblue (bootc)"
+      linux: >
+        \${kernelpath} \${root} inst.webui
+        inst.ks=file:///usr/share/anaconda/kickstarts/silverblue.ks
+      initrd: \${initrdpath}
+    - name: "Install Fedora Silverblue Nvidia (bootc)"
+      linux: >
+        \${kernelpath} \${root} inst.webui
+        inst.ks=file:///usr/share/anaconda/kickstarts/silverblue-nvidia.ks
+      initrd: \${initrdpath}
