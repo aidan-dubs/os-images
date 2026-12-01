@@ -1,4 +1,4 @@
-bootc --source-imgref registry:$REGISTRY/$OWNER/silverblue:latest --target-imgref $REGISTRY/$OWNER/silverblue:latest
+bootc --source-imgref registry:$REGISTRY/$OWNER/silverblue-nvidia:latest --target-imgref $REGISTRY/$OWNER/silverblue-nvidia:latest
 %post --erroronfail
 if [ -d /sys/firmware/efi/efivars ]; then
   mokutil --generate-hash=universalblue > /tmp/mok.hash
