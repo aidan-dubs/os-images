@@ -52,7 +52,7 @@ jobs:
           buildah push --digestfile ./digest
           "$REGISTRY/$OWNER/$IMAGE_NAME:latest"
   iso:
-    needs: silverblue-installer-build
+    needs: installer-build
     runs-on: runner
     container:
       image: ${{vars.CI_IMAGE_BUILDER }}
@@ -67,7 +67,7 @@ jobs:
       OWNER: ${{ vars.OWNER }}
       BOT_USER: ${{ vars.BOT_USER }}
       BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
-      IMAGE_NAME: silverblue-installer
+      IMAGE_NAME: installer
       AUTH_FILE: ./registry-auth.json
       REGISTRY_AUTH_FILE: ./registry-auth.json
       OUTPUT_DIR: ./iso-output
