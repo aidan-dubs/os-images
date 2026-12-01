@@ -186,6 +186,7 @@ flatpaks:
   - io.github.finefindus.Hieroglyphic
   - io.github.kolunmi.Bazaar
   - io.gitlab.liferooter.TextPieces
+  - it.mijorus.gearlever
   - md.obsidian.Obsidian
   - net.ankiweb.Anki
   - net.nokyan.Resources

@@ -105,6 +105,9 @@ RUN --mount=type=cache,dst=/var/cache/ \
             >> /usr/lib/tmpfiles.d/opt-fix.conf; \
     done
 
+COPY topgrade.toml /etc/topgrade.toml
+COPY topgrade-user.toml /etc/skel/.config/topgrade.toml
+
 RUN cat <<'EOF' >> /usr/lib64/R/etc/Rprofile.site
 local({
     user_library <- file.path(
@@ -228,8 +231,10 @@ RUN systemctl --global enable syncthing.service
 
 COPY --from=common dconf/10-nightthemeswitcher /etc/dconf/db/local.d/10-nightthemeswitcher
 COPY --from=common dconf/20-auto-adwaita-colors /etc/dconf/db/local.d/20-auto-adwaita-colors
+COPY --from=common dconf/30-gearlever /etc/dconf/db/local.d/30-gearlever
 COPY --from=common dconf/locks/10-nightthemeswitcher /etc/dconf/db/local.d/locks/10-nightthemeswitcher
 COPY --from=common dconf/locks/20-auto-adwaita-colors /etc/dconf/db/local.d/locks/20-auto-adwaita-colors
+COPY --from=common dconf/locks/30-gearlever /etc/dconf/db/local.d/locks/30-gearlever
 RUN dconf update
 
 COPY --from=common gschema/ /usr/share/glib-2.0/schemas
