@@ -21,11 +21,13 @@ dnf:
     - trixieua/morewaita-icon-theme
     - iucar/rstudio
     - scottames/ghostty
+    - lihaohong/forgejo-cli
   copr_packages:
     - ghostty
     - topgrade
     - morewaita-icon-theme
     - rstudio-desktop
+    - forgejo-cli
   base:
     # Basic CLI Tools
     - vim
@@ -107,6 +109,7 @@ dnf:
     - gh
     - glab
     - jq
+    - yq
     # # Build and developer toops
     - gcc
     - gcc-c++
