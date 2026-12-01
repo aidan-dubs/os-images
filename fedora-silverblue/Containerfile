@@ -108,6 +108,13 @@ RUN --mount=type=cache,dst=/var/cache/ \
 COPY topgrade.toml /etc/topgrade.toml
 COPY topgrade-user.toml /etc/skel/.config/topgrade.toml
 
+RUN touch /etc/default/grub && \
+    if grep -q '^GRUB_DISABLE_OS_PROBER=' /etc/default/grub; then \
+        sed -i 's/^GRUB_DISABLE_OS_PROBER=.*/GRUB_DISABLE_OS_PROBER=false/' /etc/default/grub; \
+    else \
+        printf '\nGRUB_DISABLE_OS_PROBER=false\n' >> /etc/default/grub; \
+    fi
+
 RUN cat <<'EOF' >> /usr/lib64/R/etc/Rprofile.site
 local({
     user_library <- file.path(
