@@ -10,8 +10,6 @@ container=$(buildah from --pull=never "$source_image")
 trap 'buildah rm "$container" >/dev/null || true' EXIT
 
 buildah config \
-    --unsetlabel ostree.commit \
-    --unsetlabel ostree.final-diffid \
     --label containers.bootc=1 \
     --label ostree.bootable=true \
     --label "org.opencontainers.image.version=$version" \
