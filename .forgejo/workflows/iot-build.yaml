@@ -8,8 +8,13 @@ on:
     paths:
       - "fedora-iot/**"
       - "cosign/**"
+      - ".forgejo/ci-buildah/**"
+      - ".forgejo/scripts/**"
       - ".forgejo/workflows/iot-build.yaml"
       - ".forgejo/workflows/bootc-build.yaml"
+concurrency:
+  group: iot-images
+  cancel-in-progress: false
 jobs:
   build:
     uses: ./.forgejo/workflows/bootc-build.yaml

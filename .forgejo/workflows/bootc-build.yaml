@@ -82,31 +82,41 @@ jobs:
           --target $VAR -t "$REGISTRY/$OWNER/$IMAGE_NAME-$VAR:unchunked"
           -f Containerfile ./${CONTEXT}/ ;
           done;
-      - run: >
+      - run: |
           for VAR in "" $VARIANTS; do
-          buildah build --skip-unused-stages=false
-          --from "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}:unchunked"
-          --build-arg CHUNKAH_CONFIG_STR="$(podman inspect $REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}:unchunked)"
-          --build-arg CHUNKAH_ARGS="--prune /sysroot/ --prune /run/"
-          --unsetlabel ostree.commit
-          --unsetlabel ostree.final-diffid
-          --label containers.bootc=1
-          --label ostree.bootable=true
-          -t "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}:latest"
-          https://github.com/coreos/chunkah/releases/download/v0.7.1/Containerfile.splitter ;
-          done;
+              REPO="$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}"
+              VERSION=$(bash ./.forgejo/scripts/resolve-version.sh \
+                  "$REPO:unchunked" "$REPO" \
+                  "./base-version${VAR:+-$VAR}")
+              printf '%s\n' "$VERSION" > "./version${VAR:+-$VAR}"
+              buildah build --skip-unused-stages=false \
+                  --from "$REPO:unchunked" \
+                  --build-arg "CHUNKAH_CONFIG_STR=$(podman inspect "$REPO:unchunked")" \
+                  --build-arg "CHUNKAH_ARGS=--prune /sysroot/ --prune /run/" \
+                  --unsetlabel ostree.commit \
+                  --unsetlabel ostree.final-diffid \
+                  --label containers.bootc=1 \
+                  --label ostree.bootable=true \
+                  --label "org.opencontainers.image.version=$VERSION" \
+                  -t "$REPO:latest" \
+                  https://github.com/coreos/chunkah/releases/download/v0.7.1/Containerfile.splitter
+          done
       - run: >
           for VAR in "" $VARIANTS; do
           buildah push --digestfile ./digest${VAR:+-$VAR}
           --compression-level 5
           --compression-format zstd:chunked
-          "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}:latest";
+          "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}:latest"
+          "docker://$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}:latest";
           done;
       - run: |
           for VAR in "" $VARIANTS; do
               DIGEST=$(cat ./digest${VAR:+-$VAR})
               REPO="$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}"
+              VERSION=$(cat "./version${VAR:+-$VAR}")
               STAMP=$(date -u +%Y%m%d-%H%M%S)
+              skopeo copy --preserve-digests \
+              "docker://$REPO@$DIGEST" "docker://$REPO:$VERSION"
               skopeo copy --preserve-digests \
               "docker://$REPO@$DIGEST" "docker://$REPO:$STAMP"
           done;

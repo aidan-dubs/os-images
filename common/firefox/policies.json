@@ -222,7 +222,7 @@
                 "default_area": "menupanel"
             },
             "{c2c003ee-bd69-42a2-b0e9-6f34222cb046}": {
-                "installation_mode": "blocked",
+                "installation_mode": "blocked"
             }
         },
         "DisplayMenuBar": "default-off",

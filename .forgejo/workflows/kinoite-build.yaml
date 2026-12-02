@@ -8,8 +8,13 @@ on:
     paths:
       - "fedora-kinoite/**"
       - "cosign/**"
+      - ".forgejo/ci-buildah/**"
+      - ".forgejo/scripts/**"
       - ".forgejo/workflows/kinoite-build.yaml"
       - ".forgejo/workflows/bootc-build.yaml"
+concurrency:
+  group: kinoite-images
+  cancel-in-progress: false
 jobs:
   build:
     uses: ./.forgejo/workflows/bootc-build.yaml

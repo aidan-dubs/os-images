@@ -3,6 +3,7 @@ on:
   schedule:
     - cron: "0 5 * * *"
 concurrency:
+  group: silverblue-images
   cancel-in-progress: false
 jobs:
   build:

@@ -60,21 +60,24 @@ jobs:
           --build-arg "UNTAGGED_IMAGE=$REGISTRY/$OWNER/$IMAGE_NAME"
           --secret=id=ostree-auth,src="$UPDATE_AUTHFILE"
           --build-arg-file ./${CONTEXT}/argfile.conf
-          --target $TARGET -t "$REGISTRY/$OWNER/$IMAGE_NAME:latest"
+          --target $TARGET -t "$REGISTRY/$OWNER/$IMAGE_NAME:unchunked"
           -f Containerfile ./${CONTEXT}/
-      - run: >
-          VAR="";
-          buildah push --digestfile ./digest${VAR:+-$VAR}
-          --compression-level 5
-          --compression-format zstd:chunked
-          "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}:latest";
       - run: |
-          VAR=""
-          DIGEST=$(cat ./digest${VAR:+-$VAR})
-          REPO="$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}"
+          REPO="$REGISTRY/$OWNER/$IMAGE_NAME"
+          VERSION=$(bash ./.forgejo/scripts/resolve-version.sh \
+              "$REPO:unchunked" "$REPO" ./base-version)
+          printf '%s\n' "$VERSION" > ./version
+          buildah unshare bash ./.forgejo/scripts/finalize-fast-image.sh \
+              "$REPO:unchunked" "$REPO:latest" "$VERSION" "$REPO:$VERSION"
+          buildah push --digestfile ./digest \
+              "$REPO:latest" "docker://$REPO:latest"
+          DIGEST=$(cat ./digest)
+          VERSION=$(cat ./version)
           STAMP=$(date -u +%Y%m%d-%H%M%S)
           skopeo copy --preserve-digests \
-          "docker://$REPO@$DIGEST" "docker://$REPO:$STAMP"
+              "docker://$REPO@$DIGEST" "docker://$REPO:$VERSION"
+          skopeo copy --preserve-digests \
+              "docker://$REPO@$DIGEST" "docker://$REPO:$STAMP"
       - run: >
           VAR="";
           cosign sign --yes
@@ -86,7 +89,7 @@ jobs:
       - run: |
           KVER=$(buildah inspect --format \
           '{{index .OCIv1.Config.Labels "ostree.linux"}}' \
-          "$REGISTRY/$OWNER/$IMAGE_NAME:unchunked") ;
+          "$REGISTRY/$OWNER/$IMAGE_NAME:latest") ;
           for VAR in $VARIANTS; do
             buildah build --layers \
             --pull=never \
@@ -100,15 +103,21 @@ jobs:
             --build-arg "KVER=$KVER" \
             --secret=id=ostree-auth,src="$UPDATE_AUTHFILE" \
             --build-arg-file ./${CONTEXT}/argfile.conf \
-            --target $VAR -t "$REGISTRY/$OWNER/$IMAGE_NAME-$VAR:latest" \
+            --target $VAR -t "$REGISTRY/$OWNER/$IMAGE_NAME-$VAR:unchunked" \
             -f Containerfile ./${CONTEXT}/
-            buildah push --digestfile ./digest${VAR:+-$VAR} \
-            --compression-level 5 \
-            --compression-format zstd:chunked \
-            "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}:latest"
-            DIGEST=$(cat ./digest${VAR:+-$VAR})
             REPO="$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}"
+            VERSION=$(bash ./.forgejo/scripts/resolve-version.sh \
+              "$REPO:unchunked" "$REPO" ./base-version)
+            printf '%s\n' "$VERSION" > "./version${VAR:+-$VAR}"
+            buildah unshare bash ./.forgejo/scripts/finalize-fast-image.sh \
+              "$REPO:unchunked" "$REPO:latest" "$VERSION" "$REPO:$VERSION"
+            buildah push --digestfile ./digest${VAR:+-$VAR} \
+            "$REPO:latest" "docker://$REPO:latest"
+            DIGEST=$(cat ./digest${VAR:+-$VAR})
+            VERSION=$(cat "./version${VAR:+-$VAR}")
             STAMP=$(date -u +%Y%m%d-%H%M%S)
+            skopeo copy --preserve-digests \
+            "docker://$REPO@$DIGEST" "docker://$REPO:$VERSION"
             skopeo copy --preserve-digests \
             "docker://$REPO@$DIGEST" "docker://$REPO:$STAMP"
             cosign sign --yes \
