@@ -9,7 +9,7 @@ dnf:
   copr_packages:
     - topgrade
   base:
-    # Server specific thing
+    # Server specific things
     - cockpit
     - cockpit-files
     - cockpit-kdump
@@ -31,6 +31,8 @@ dnf:
     - console-login-helper-messages-issuegen.noarch
     - console-login-helper-messages-motdgen.noarch
     - console-login-helper-messages-profile.noarch
+    - ncdu
+    - du-dust
     # Basic CLI Tools
     - vim
     - tmux
