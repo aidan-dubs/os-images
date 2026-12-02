@@ -5,6 +5,7 @@ set -eu
 export SYSTEMD_OFFLINE=1
 export PCPQA_SYSTEMD=no
 
+ip link set lo up
 mkdir -p /var/log/pcp/pmcd
 systemctl enable pmcd.service
 /usr/libexec/pcp/lib/pmcd start
