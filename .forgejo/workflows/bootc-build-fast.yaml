@@ -67,7 +67,7 @@ jobs:
           VERSION=$(bash ./.forgejo/scripts/resolve-version.sh \
               "$REPO:unchunked" "$REPO" ./base-version)
           printf '%s\n' "$VERSION" > ./version
-          buildah unshare bash ./.forgejo/scripts/finalize-fast-image.sh \
+          bash ./.forgejo/scripts/finalize-fast-image.sh \
               "$REPO:unchunked" "$REPO:latest" "$VERSION" "$REPO:$VERSION"
           buildah push --digestfile ./digest \
               "$REPO:latest" "docker://$REPO:latest"
@@ -109,7 +109,7 @@ jobs:
             VERSION=$(bash ./.forgejo/scripts/resolve-version.sh \
               "$REPO:unchunked" "$REPO" ./base-version)
             printf '%s\n' "$VERSION" > "./version${VAR:+-$VAR}"
-            buildah unshare bash ./.forgejo/scripts/finalize-fast-image.sh \
+            bash ./.forgejo/scripts/finalize-fast-image.sh \
               "$REPO:unchunked" "$REPO:latest" "$VERSION" "$REPO:$VERSION"
             buildah push --digestfile ./digest${VAR:+-$VAR} \
             "$REPO:latest" "docker://$REPO:latest"
