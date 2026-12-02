@@ -21,6 +21,19 @@ dnf:
     - cockpit-sosreport
     - cockpit-storaged
     - cockpit-system
+    - grafana
+    - grafana-pcp
+    - grafana-selinux
+    - pcp-atop
+    - pcp-htop
+    - pcp-pmda-libvirt
+    - pcp-pmda-lmsensors
+    - pcp-pmda-mounts
+    - pcp-pmda-podman
+    - pcp-pmda-smart
+    - pcp-pmda-sockets
+    - pcp-pmda-systemd
+    - valkey
     # Hardware and performance monitoring
     - smartmontools
     - nvme-cli
@@ -33,6 +46,7 @@ dnf:
     - console-login-helper-messages-profile.noarch
     - ncdu
     - du-dust
+    - iotop
     # Basic CLI Tools
     - vim
     - tmux

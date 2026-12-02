@@ -56,6 +56,12 @@ RUN --mount=type=cache,dst=/var/cache/ \
         --setopt=tsflags=nodocs \
          $DNF_FROM_URL
 
+RUN --mount=type=cache,dst=/var/log \
+    --mount=type=bind,from=common,source=scripts/setup-pcp-pmdas.sh,destination=/build/setup-pcp-pmdas.sh,relabel=shared \
+    bash /build/setup-pcp-pmdas.sh
+
+COPY --from=common grafana/provisioning/ /etc/grafana/provisioning/
+
 RUN --mount=type=cache,dst=/var/cache/ \
     --mount=type=cache,dst=/var/cache/libdnf5 \
     --mount=type=cache,dst=/var/log \
@@ -64,8 +70,15 @@ RUN --mount=type=cache,dst=/var/cache/ \
 
 RUN systemctl enable \
         cockpit.socket \
+        grafana-server.service \
         netbird.service \
+        libvirtd.socket \
+        pmcd.service \
+        pmlogger.service \
+        pmproxy.service \
+        podman.service \
         smartd.service \
+        valkey.service \
         sysstat-collect.timer \
         sysstat-summary.timer \
         sysstat-rotate.timer

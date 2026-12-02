@@ -1,0 +1,17 @@
+apiVersion: 1
+
+datasources:
+  - name: PCP Vector
+    uid: pcp-vector
+    type: performancecopilot-vector-datasource
+    access: proxy
+    url: http://localhost:44322
+    isDefault: true
+    editable: false
+
+  - name: PCP Valkey
+    uid: pcp-valkey
+    type: performancecopilot-valkey-datasource
+    access: proxy
+    url: http://localhost:44322
+    editable: false
