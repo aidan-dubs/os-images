@@ -1,0 +1,13 @@
+[Unit]
+Description=Restore SELinux labels on /etc once
+ConditionSecurity=selinux
+ConditionPathExists=!/var/lib/selinux-etc-relabel.done
+Before=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/restorecon -RF /etc
+ExecStartPost=/usr/bin/touch /var/lib/selinux-etc-relabel.done
+
+[Install]
+WantedBy=multi-user.target

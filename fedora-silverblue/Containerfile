@@ -213,6 +213,7 @@ COPY --from=common --chmod=0755 flatpak-manager/flatpak-manager.sh /usr/libexec/
 COPY --from=common flatpak-manager/flatpak-manager.service /usr/lib/systemd/system/flatpak-manager.service
 COPY --from=common --chmod=0755 luks/enroll-tpm2.sh /usr/libexec/enroll-tpm2.sh
 COPY --from=common luks/enroll-tpm2.service /usr/lib/systemd/system/enroll-tpm2.service
+COPY --from=common systemd/selinux-etc-relabel.service /usr/lib/systemd/system/selinux-etc-relabel.service
 
 
 ARG FLATPAKS
@@ -223,6 +224,7 @@ RUN mkdir -p /usr/share/flatpak-manager \
 
 RUN systemctl enable flatpak-manager.service
 RUN systemctl enable enroll-tpm2.service
+RUN systemctl enable selinux-etc-relabel.service
 
 ADD --chown=root:root --chmod=0644 \
     https://raw.githubusercontent.com/bitwarden/clients/main/apps/desktop/resources/com.bitwarden.desktop.policy \
