@@ -107,6 +107,8 @@ run cat /etc/containers/registries.d/forgejo.yaml
 RUN sed -i 's/^#\?AutomaticUpdatePolicy=.*/AutomaticUpdatePolicy=stage/' /etc/rpm-ostreed.conf
 RUN systemctl enable rpm-ostreed-automatic.timer
 
+RUN rm -rf /usr/local && ln -s ../var/usrlocal /usr/local
+
 RUN bootc container lint
 
 FROM base AS nvidia
