@@ -54,6 +54,7 @@ jobs:
       - run: >
           buildah build --layers
           --skip-unused-stages
+          --cap-add=NET_ADMIN
           --build-context cosign=./cosign/
           --build-context common=./common/
           --build-arg "REGISTRY=$REGISTRY"
@@ -70,6 +71,7 @@ jobs:
           buildah build --layers
           --pull=never
           --skip-unused-stages
+          --cap-add=NET_ADMIN
           --build-context cosign=./cosign/
           --build-context common=./common/
           --build-context
