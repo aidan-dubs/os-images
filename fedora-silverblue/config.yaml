@@ -4,7 +4,6 @@ dnf:
     - "gnome-shell-extension-*"
     - gnome-software
     - gnome-system-monitor
-    - malcontent-control
     - yelp
     - "f*-backgrounds*"
     - fedora-bookmarks
