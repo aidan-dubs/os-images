@@ -15,6 +15,7 @@ dnf:
     - nano-default-editor
     - ptyxis
     - toolbox
+    - rpm-ostree
   coprs:
     - lilay/topgrade
     - trixieua/morewaita-icon-theme
@@ -60,6 +61,7 @@ dnf:
     - bat
     - tldr
     # Desktop Integrations
+    - bootc-gtk
     - adw-gtk3-theme
     - nautilus-python-devel
     - ffmpegthumbnailer
