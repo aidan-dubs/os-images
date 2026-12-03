@@ -2,7 +2,7 @@
 
 set -eu
 
-for pmda in libvirt lmsensors mounts podman smart sockets systemd; do
+for pmda in libvirt lmsensors mounts podman smart sockets systemd btrfs xfs; do
     touch "/var/lib/pcp/pmdas/$pmda/.NeedInstall"
 done
 
