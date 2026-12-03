@@ -5,7 +5,10 @@ set -eu
 export SYSTEMD_OFFLINE=1
 export PCPQA_SYSTEMD=no
 
+ip link set lo up
+
 mkdir -p /var/log/pcp/pmcd
+chown -R pcp:pcp /var/log/pcp
 systemctl enable pmcd.service
 /usr/libexec/pcp/lib/pmcd start
 trap '/usr/libexec/pcp/lib/pmcd stop' EXIT
