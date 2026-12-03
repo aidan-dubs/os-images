@@ -73,7 +73,6 @@ RUN --mount=type=cache,dst=/var/cache/ \
 RUN systemctl enable \
         cockpit.socket \
         grafana-server.service \
-        netbird.service \
         libvirtd.socket \
         pmcd.service \
         pmlogger.service \
