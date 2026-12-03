@@ -61,7 +61,6 @@ dnf:
     - bat
     - tldr
     # Desktop Integrations
-    - bootc-gtk
     - adw-gtk3-theme
     - nautilus-python-devel
     - ffmpegthumbnailer
