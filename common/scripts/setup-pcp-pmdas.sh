@@ -18,4 +18,5 @@ done
 rm -f /var/lib/grafana/grafana.db
 
 
+mkdir -p /usr/lib/grafana
 mv /var/lib/grafana/plugins /usr/lib/grafana/plugins
