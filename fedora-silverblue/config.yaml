@@ -189,6 +189,7 @@ flatpaks:
   - it.mijorus.gearlever
   - md.obsidian.Obsidian
   - net.ankiweb.Anki
+  - net.donnybeelo.Convey
   - net.nokyan.Resources
   - org.blender.Blender
   - org.freecad.FreeCAD
@@ -206,7 +207,6 @@ flatpaks:
   - org.gtk.Gtk3theme.adw-gtk3-dark
   - org.inkscape.Inkscape
   - org.kde.krita
-  - org.mozilla.thunderbird
   - org.prismlauncher.PrismLauncher
   - org.signal.Signal
   - us.zoom.Zoom
