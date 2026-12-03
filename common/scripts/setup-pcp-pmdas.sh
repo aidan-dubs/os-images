@@ -16,3 +16,6 @@ for file in /var/lib/pcp/config/pmda/*; do
 done
 
 rm -f /var/lib/grafana/grafana.db
+
+
+mv /var/lib/grafana/plugins /usr/lib/grafana/plugins
