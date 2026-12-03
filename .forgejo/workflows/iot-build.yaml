@@ -7,6 +7,8 @@ on:
       - main
     paths:
       - "fedora-iot/**"
+      - "common/grafana/**"
+      - "common/scripts/setup-pcp-pmdas.sh"
       - "cosign/**"
       - ".forgejo/ci-buildah/**"
       - ".forgejo/scripts/**"
