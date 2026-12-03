@@ -60,6 +60,8 @@ RUN --mount=type=cache,dst=/var/log \
     --mount=type=bind,from=common,source=scripts/setup-pcp-pmdas.sh,destination=/build/setup-pcp-pmdas.sh,relabel=shared \
     bash /build/setup-pcp-pmdas.sh
 
+COPY --from=common --chmod=0644 tmpfiles.d/zz-pcp-image.conf /usr/lib/tmpfiles.d/zz-pcp-image.conf
+
 COPY --from=common grafana/provisioning/ /etc/grafana/provisioning/
 
 RUN --mount=type=cache,dst=/var/cache/ \
@@ -165,6 +167,14 @@ RUN --mount=type=cache,dst=/var/cache/ \
         libnvidia-container-tools \
         libnvidia-container1
 
+RUN --mount=type=cache,dst=/var/cache/ \
+    --mount=type=cache,dst=/var/cache/libdnf5 \
+    --mount=type=cache,dst=/var/log \
+    SYSTEMD_OFFLINE=1 dnf5 install $DNF_ARGS pcp-pmda-nvidia-gpu && \
+    touch /var/lib/pcp/pmdas/nvidia/.NeedInstall && \
+    mv /var/lib/pcp/pmdas/nvidia /usr/lib/pcp/pmdas/nvidia && \
+    rmdir /var/lib/pcp/pmdas
+
 RUN install -Dm644 /dev/stdin /usr/lib/bootc/kargs.d/00-nvidia.toml <<'EOF'
 kargs = ["rd.driver.blacklist=nouveau", "modprobe.blacklist=nouveau", "nvidia-drm.modeset=1" , "nvidia-drm.fbdev=1"]
 EOF
@@ -209,6 +219,14 @@ RUN --mount=type=cache,dst=/var/cache/ \
         nvidia-container-toolkit-base \
         libnvidia-container-tools \
         libnvidia-container1
+
+RUN --mount=type=cache,dst=/var/cache/ \
+    --mount=type=cache,dst=/var/cache/libdnf5 \
+    --mount=type=cache,dst=/var/log \
+    SYSTEMD_OFFLINE=1 dnf5 install $DNF_ARGS pcp-pmda-nvidia-gpu && \
+    touch /var/lib/pcp/pmdas/nvidia/.NeedInstall && \
+    mv /var/lib/pcp/pmdas/nvidia /usr/lib/pcp/pmdas/nvidia && \
+    rmdir /var/lib/pcp/pmdas
 
 RUN install -Dm644 /dev/stdin /usr/lib/bootc/kargs.d/00-nvidia.toml <<'EOF'
 kargs = ["rd.driver.blacklist=nouveau", "modprobe.blacklist=nouveau", "nvidia-drm.modeset=1" , "nvidia-drm.fbdev=1"]
