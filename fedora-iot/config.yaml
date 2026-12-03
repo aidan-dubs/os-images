@@ -7,10 +7,10 @@ dnf:
     - rpm-ostree
   coprs:
     - lilay/topgrade
-    - pbuchan-rh/cockpit-bootc
+    # - pbuchan-rh/cockpit-bootc
   copr_packages:
     - topgrade
-    - cockpit-bootc
+    # - cockpit-bootc
   base:
     # Server specific things
     - cockpit
