@@ -299,6 +299,7 @@ RUN --mount=type=bind,from=common,source=scripts/,destination=/build,relabel=sha
 
 RUN bootc container lint
 
+ARG KVER
 FROM ghcr.io/ublue-os/akmods-nvidia-open:main-45-${KVER} as ublue-kmods
 FROM base AS nvidia
 
