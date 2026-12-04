@@ -2,10 +2,9 @@
 
 Todos:
 
-- [ ] MoreWaita and accent colors setup
-- [ ] Enable Syncthing for all users
-- [ ] Set tailscale operator
-- [ ] Flatpak autoinstall at boot
+- [x] MoreWaita and accent colors setup
+- [x] Enable Syncthing for all users
+- [x] Flatpak autoinstall at boot
 
 ## Local Testing
 
