@@ -66,30 +66,30 @@ jobs:
           --build-arg-file ./${CONTEXT}/argfile.conf
           --target $TARGET -t "$REGISTRY/$OWNER/$IMAGE_NAME:unchunked"
           -f Containerfile ./${CONTEXT}/
-      - run: >
-          KVER=$(buildah inspect --format
-          '{{index .OCIv1.Config.Labels "ostree.linux"}}'
-          "$REGISTRY/$OWNER/$IMAGE_NAME:unchunked") ;
-          for VAR in $VARIANTS; do
-          buildah build --layers
-          --pull=never
-          --skip-unused-stages
-          --cap-add=NET_ADMIN
-          --build-context cosign=./cosign/
-          --build-context common=./common/
-          --build-context
-          base=container-image://$REGISTRY/$OWNER/$IMAGE_NAME:unchunked
-          --build-arg "REGISTRY=$REGISTRY"
-          --build-arg "UNTAGGED_IMAGE=$REGISTRY/$OWNER/$IMAGE_NAME-$VAR"
-          --build-arg "KVER=$KVER"
-          --secret=id=ostree-auth,src="$UPDATE_AUTHFILE"
-          --build-arg-file ./${CONTEXT}/argfile.conf
-          --target $VAR -t "$REGISTRY/$OWNER/$IMAGE_NAME-$VAR:unchunked"
-          -f Containerfile ./${CONTEXT}/ ;
-          done;
       - run: |
+          KVER=$(buildah inspect --format \
+              '{{index .OCIv1.Config.Labels "ostree.linux"}}' \
+              "$REGISTRY/$OWNER/$IMAGE_NAME:unchunked")
           buildah prune -f || true
-          for VAR in "" $VARIANTS; do
+          for VAR in $VARIANTS ""; do
+              if [ -n "$VAR" ]; then
+                  buildah build --layers \
+                      --pull=never \
+                      --skip-unused-stages \
+                      --cap-add=NET_ADMIN \
+                      --build-context cosign=./cosign/ \
+                      --build-context common=./common/ \
+                      --build-context \
+                      base=container-image://$REGISTRY/$OWNER/$IMAGE_NAME:unchunked \
+                      --build-arg "REGISTRY=$REGISTRY" \
+                      --build-arg "UNTAGGED_IMAGE=$REGISTRY/$OWNER/$IMAGE_NAME-$VAR" \
+                      --build-arg "KVER=$KVER" \
+                      --secret=id=ostree-auth,src="$UPDATE_AUTHFILE" \
+                      --build-arg-file ./${CONTEXT}/argfile.conf \
+                      --target "$VAR" -t "$REGISTRY/$OWNER/$IMAGE_NAME-$VAR:unchunked" \
+                      -f Containerfile ./${CONTEXT}/
+              fi
+
               REPO="$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}"
               VERSION=$(bash ./.forgejo/scripts/resolve-version.sh \
                   "$REPO:unchunked" "$REPO" \
