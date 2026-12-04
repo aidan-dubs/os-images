@@ -70,7 +70,7 @@ jobs:
       IMAGE_NAME: installer
       AUTH_FILE: ./registry-auth.json
       REGISTRY_AUTH_FILE: ./registry-auth.json
-      OUTPUT_DIR: ./iso-output
+      OUTPUT_DIR: /tmp/iso-output
     steps:
       - uses: actions/checkout@v7
       - run: |

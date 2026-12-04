@@ -19,6 +19,9 @@ jobs:
     runs-on: runner
     container:
       image: ${{ vars.CI_IMAGE }}
+      credentials:
+        username: ${{ vars.BOT_USER }}
+        password: ${{ secrets.BOT_TOKEN }}
     env:
       SERVER_URL: ${{ forgejo.server_url }}
       REGISTRY: ${{ vars.REGISTRY }}
