@@ -88,15 +88,19 @@ jobs:
           -f Containerfile ./${CONTEXT}/ ;
           done;
       - run: |
+          buildah prune -f || true
           for VAR in "" $VARIANTS; do
               REPO="$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}"
               VERSION=$(bash ./.forgejo/scripts/resolve-version.sh \
                   "$REPO:unchunked" "$REPO" \
                   "./base-version${VAR:+-$VAR}")
               printf '%s\n' "$VERSION" > "./version${VAR:+-$VAR}"
-              buildah build --skip-unused-stages=false \
+
+              buildah build --no-cache --rm --force-rm \
+                  --skip-unused-stages=false \
                   --from "$REPO:unchunked" \
-                  --build-arg "CHUNKAH_CONFIG_STR=$(podman inspect "$REPO:unchunked")" \
+                  --build-arg \
+                  "CHUNKAH_CONFIG_STR=$(podman inspect "$REPO:unchunked")" \
                   --build-arg "CHUNKAH_ARGS=--prune /sysroot/ --prune /run/" \
                   --unsetlabel ostree.commit \
                   --unsetlabel ostree.final-diffid \
@@ -105,15 +109,17 @@ jobs:
                   --label "org.opencontainers.image.version=$VERSION" \
                   -t "$REPO:latest" \
                   https://github.com/coreos/chunkah/releases/download/v0.7.1/Containerfile.splitter
+
+              buildah push --digestfile ./digest${VAR:+-$VAR} \
+                  --compression-level 1 \
+                  --compression-format zstd:chunked \
+                  "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}:latest" \
+                  "docker://$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}:latest"
+              buildah rmi -f "$REPO:unchunked" "$REPO:latest" || true
+              buildah prune -f || true
+              rm -rf /tmp/buildah-layout-* \
+                  /tmp/container_images_storage* || true
           done
-      - run: >
-          for VAR in "" $VARIANTS; do
-          buildah push --digestfile ./digest${VAR:+-$VAR}
-          --compression-level 5
-          --compression-format zstd:chunked
-          "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}:latest"
-          "docker://$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}:latest";
-          done;
       - run: |
           for VAR in "" $VARIANTS; do
               DIGEST=$(cat ./digest${VAR:+-$VAR})
