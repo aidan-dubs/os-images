@@ -1,3 +1,4 @@
+ARG KVER
 FROM quay.io/fedora/fedora-silverblue:45 as base
 
 ARG DNF_ARGS="--assumeyes --setopt=keepcache=1 --setopt=max_parallel_downloads=20"
@@ -299,7 +300,6 @@ RUN --mount=type=bind,from=common,source=scripts/,destination=/build,relabel=sha
 
 RUN bootc container lint
 
-ARG KVER
 FROM ghcr.io/ublue-os/akmods-nvidia-open:main-45-${KVER} as ublue-kmods
 FROM base AS nvidia
 

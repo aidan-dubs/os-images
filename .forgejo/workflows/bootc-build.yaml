@@ -74,7 +74,7 @@ jobs:
           for VAR in $VARIANTS ""; do
               if [ -n "$VAR" ]; then
                   buildah build --layers \
-                      --pull=never \
+                      --pull=missing \
                       --skip-unused-stages \
                       --cap-add=NET_ADMIN \
                       --build-context cosign=./cosign/ \
