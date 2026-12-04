@@ -34,109 +34,109 @@
         "Handlers": {
             "mimeTypes": {
                 "image/png": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 },
                 "image/jpeg": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 },
                 "image/gif": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 },
                 "image/webp": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 },
                 "image/avif": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 },
                 "image/bmp": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 },
                 "image/tiff": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 },
                 "image/svg+xml": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 },
                 "application/json": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 },
                 "application/xml": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 },
                 "text/xml": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 },
                 "text/csv": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 },
                 "application/yaml": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 },
                 "application/pdf": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 }
             },
             "extensions": {
                 "png": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 },
                 "jpg": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 },
                 "jpeg": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 },
                 "gif": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 },
                 "webp": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 },
                 "svg": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 },
                 "json": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 },
                 "xml": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 },
                 "csv": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 },
                 "yaml": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 },
                 "yml": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 },
                 "pdf": {
-                    "action": "useSystemDefault",
+                    "action": "saveToDisk",
                     "ask": false
                 }
             },
@@ -246,8 +246,7 @@
             "Locked": true
         },
         "DefaultDownloadDirectory": "${home}/Downloads",
-        "PromptForDownloadLocation": true,
-        "StartDownloadsInTempDirectory": true,
+        "PromptForDownloadLocation": false,
         "ExtensionUpdate": true,
         "DisableFormHistory": true,
         "DisableProfileRefresh": true,
