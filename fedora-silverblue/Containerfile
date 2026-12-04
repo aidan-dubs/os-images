@@ -307,34 +307,33 @@ ARG KVER
 
 ARG DNF_ARGS="--assumeyes --setopt=keepcache=1 --setopt=max_parallel_downloads=20"
 
-COPY --from=ublue-kmods /rpms/kmods /tmp/kmods
-RUN find /tmp/kmods
+RUN dnf5 config-manager $DNF_ARGS setopt \
+    rpmfusion-nonfree.excludepkgs="*nvidia*" \
+    rpmfusion-nonfree-updates.excludepkgs="*nvidia*"
 
+COPY --from=ublue-kmods /rpms /tmp/rpms
 RUN --mount=type=cache,dst=/var/cache/ \
     --mount=type=cache,dst=/var/cache/libdnf5 \
     --mount=type=cache,dst=/var/log \
+    dnf5 install $DNF_ARGS /tmp/rpms/ublue-os/ublue-os-nvidia*.rpm && \
     dnf5 install $DNF_ARGS \
-    /tmp/kmods/kmod-nvidia*.rpm
-
-RUN --mount=type=cache,dst=/var/cache/ \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    dnf5 install $DNF_ARGS \
-        xorg-x11-drv-nvidia-cuda \
-        xorg-x11-drv-nvidia-cuda-libs \
-        xorg-x11-drv-nvidia-libs.i686 \
+        /tmp/rpms/kmods/kmod-nvidia*.rpm \
+        nvidia-driver \
+        nvidia-driver-cuda \
+        nvidia-driver-cuda-libs \
+        nvidia-driver-libs.i686 \
         libva-nvidia-driver \
-        xorg-x11-drv-nvidia-power \
         libva-utils \
         vdpauinfo \
         nvtop \
-        vulkan
+        vulkan-loader && \
+    rm -rf /tmp/rpms
 
-RUN --mount=type=cache,dst=/var/cache/ \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    dnf5 config-manager addrepo $DNF_ARGS \
-    --from-repofile=https://nvidia.github.io/libnvidia-container/stable/rpm/nvidia-container-toolkit.repo
+# RUN --mount=type=cache,dst=/var/cache/ \
+#     --mount=type=cache,dst=/var/cache/libdnf5 \
+#     --mount=type=cache,dst=/var/log \
+#     dnf5 config-manager addrepo $DNF_ARGS \
+#     --from-repofile=https://nvidia.github.io/libnvidia-container/stable/rpm/nvidia-container-toolkit.repo
 
 RUN --mount=type=cache,dst=/var/cache/ \
     --mount=type=cache,dst=/var/cache/libdnf5 \
