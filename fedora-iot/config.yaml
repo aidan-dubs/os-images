@@ -43,6 +43,7 @@ dnf:
     - ethtool
     - lm_sensors
     - ncdu
+    - gdu
     - du-dust
     - iotop
     # Basic CLI Tools
