@@ -299,13 +299,14 @@ RUN --mount=type=bind,from=common,source=scripts/,destination=/build,relabel=sha
 
 RUN bootc container lint
 
+FROM ghcr.io/ublue-os/akmods-nvidia-open:main-45-${KVER} as ublue-kmods
 FROM base AS nvidia
 
 ARG KVER
 
 ARG DNF_ARGS="--assumeyes --setopt=keepcache=1 --setopt=max_parallel_downloads=20"
 
-COPY --from=ghcr.io/ublue-os/akmods-nvidia-open:main-45-${KVER} /rpms/kmods /tmp/kmods
+COPY --from=ublue-kmods /rpms/kmods /tmp/kmods
 RUN find /tmp/kmods
 
 RUN --mount=type=cache,dst=/var/cache/ \

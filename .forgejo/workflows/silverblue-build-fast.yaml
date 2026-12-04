@@ -1,16 +1,5 @@
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - "fedora-silverblue/**"
-      - "cosign/**"
-      - ".forgejo/ci-buildah/**"
-      - ".forgejo/scripts/**"
-      - ".forgejo/workflows/silverblue-build.yaml"
-      - ".forgejo/workflows/bootc-build.yaml"
-      - ".forgejo/workflows/bootc-build-fast.yaml"
 concurrency:
   group: silverblue-images
   cancel-in-progress: false
