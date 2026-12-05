@@ -46,6 +46,7 @@ dnf:
     - gdu
     - du-dust
     - iotop
+    - atop
     # Basic CLI Tools
     - vim
     - tmux
