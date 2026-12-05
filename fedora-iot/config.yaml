@@ -26,8 +26,6 @@ dnf:
     - grafana
     - grafana-pcp
     - grafana-selinux
-    - pcp-atop
-    - pcp-htop
     - pcp-pmda-libvirt
     - pcp-pmda-lmsensors
     - pcp-pmda-mounts
