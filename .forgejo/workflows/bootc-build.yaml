@@ -96,12 +96,17 @@ jobs:
                   "./base-version${VAR:+-$VAR}")
               printf '%s\n' "$VERSION" > "./version${VAR:+-$VAR}"
 
+              {
+                printf 'CHUNKAH_CONFIG_STR='
+                podman inspect "$REPO:unchunked" | jq -c .
+                printf 'CHUNKAH_ARGS=--prune /sysroot/ --prune /run/\n'
+              } > "./${CONTEXT}/chunkah-argfile.conf"
+
               buildah build --no-cache --rm --force-rm \
                   --skip-unused-stages=false \
                   --from "$REPO:unchunked" \
                   --build-arg \
-                  "CHUNKAH_CONFIG_STR=$(podman inspect "$REPO:unchunked" | jq -c .)" \
-                  --build-arg "CHUNKAH_ARGS=--prune /sysroot/ --prune /run/" \
+                  --build-arg-file ./${CONTEXT}/chunkah-argfile.conf \
                   --unsetlabel ostree.commit \
                   --unsetlabel ostree.final-diffid \
                   --label containers.bootc=1 \
