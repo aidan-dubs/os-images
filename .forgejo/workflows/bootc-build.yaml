@@ -104,7 +104,6 @@ jobs:
               buildah build --no-cache --rm --force-rm \
                   --skip-unused-stages=false \
                   --from "$REPO:unchunked" \
-                  --build-arg \
                   --build-arg-file ./${CONTEXT}/chunkah-argfile.conf \
                   --unsetlabel ostree.commit \
                   --unsetlabel ostree.final-diffid \
