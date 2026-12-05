@@ -100,7 +100,7 @@ jobs:
                   --skip-unused-stages=false \
                   --from "$REPO:unchunked" \
                   --build-arg \
-                  "CHUNKAH_CONFIG_STR=$(podman inspect "$REPO:unchunked")" \
+                  "CHUNKAH_CONFIG_STR=$(podman inspect "$REPO:unchunked" | jq -c .)" \
                   --build-arg "CHUNKAH_ARGS=--prune /sysroot/ --prune /run/" \
                   --unsetlabel ostree.commit \
                   --unsetlabel ostree.final-diffid \
