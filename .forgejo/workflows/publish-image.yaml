@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Registry Login
         run: >
-          buildah login "$REGISTRY"
+          skopeo login "$REGISTRY"
           --username "$BOT_USER" --password "$BOT_TOKEN"
       - name: Rechunk image
         id: rechunk
