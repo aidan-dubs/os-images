@@ -54,7 +54,7 @@ jobs:
           --username "$BOT_USER" --password "$BOT_TOKEN"
   build-base:
     runs-on: runner
-    name: Call build ${{ inputs.image }}
+    name: Build ${{ inputs.image }}
     container:
       image: ${{ vars.CI_IMAGE }}
       credentials:
@@ -106,10 +106,10 @@ jobs:
 
   build-variants:
     needs: build-base
-    name: Call build ${{ inputs.image }}
     strategy:
       matrix:
         variant: ${{ fromJSON(inputs.variants) }}
+    name: Variant ${{ inputs.image }}-${{ matrix.variant }}
     uses: ./.forgejo/workflows/bootc-build-variant.yaml
     secrets: inherit
     with:
