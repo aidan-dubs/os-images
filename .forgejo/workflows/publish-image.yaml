@@ -42,6 +42,10 @@ jobs:
       image_ver: ${{ steps.rechunk.outputs.image_ver }}
     steps:
       - uses: actions/checkout@v7
+      - name: Registry Login
+        run: >
+          buildah login "$REGISTRY"
+          --username "$BOT_USER" --password "$BOT_TOKEN"
       - name: Rechunk image
         id: rechunk
         run: |
