@@ -11,8 +11,8 @@ on:
       - "common/scripts/setup-pcp-pmdas.sh"
       - "cosign/**"
       - ".forgejo/ci-buildah/**"
-      # - ".forgejo/scripts/**"
-      # - ".forgejo/workflows/iot-build.yaml"
+      - ".forgejo/scripts/**"
+      - ".forgejo/workflows/iot-build.yaml"
 enable-email-notifications: true
 jobs:
   build:
