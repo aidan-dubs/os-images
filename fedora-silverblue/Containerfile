@@ -7,9 +7,8 @@ COPY topgrade.toml /etc/topgrade.toml
 COPY topgrade-user.toml /etc/skel/.config/topgrade.toml
 COPY --from=common --chmod=0644 tmpfiles.d/opt-fix.conf /usr/lib/tmpfiles.d/opt-fix.conf
 
-RUN --mount=type=cache,dst=/var/cache/ \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
+RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
+    --mount=type=tmpfs,dst=/var/log \
     --mount=type=bind,from=common,source=scripts/dnf.sh,destination=/build/dnf.sh,relabel=shared \
     --mount=type=bind,source=config.yaml,destination=/build/config.yaml \
     bash /build/dnf.sh /build/config.yaml
@@ -50,11 +49,6 @@ RUN set -eux; \
 RUN desktop-file-edit --set-key=NoDisplay --set-value=true /usr/share/applications/htop.desktop
 RUN desktop-file-edit --set-key=NoDisplay --set-value=true /usr/share/applications/java-25-openjdk-jconsole.desktop
 RUN desktop-file-edit --set-key=NoDisplay --set-value=true /usr/share/applications/java-latest-openjdk-jconsole.desktop
-
-# RUN --mount=type=cache,dst=/var/cache/ \
-#     --mount=type=cache,dst=/var/cache/libdnf5 \
-#     --mount=type=cache,dst=/var/log \
-#     dnf5 group install $GROUPS
 
 RUN --mount=type=bind,from=common,source=scripts/gnome-extensions.sh,destination=/build/gnome-extensions.sh,relabel=shared \
     --mount=type=bind,source=config.yaml,destination=/build/config.yaml \
@@ -146,7 +140,8 @@ RUN --mount=type=bind,from=common,source=scripts/,destination=/build,relabel=sha
 
 RUN bootc container lint
 
-FROM ghcr.io/ublue-os/akmods-nvidia-open:main-45-${KVER} as ublue-kmods
+# FROM ghcr.io/ublue-os/akmods-nvidia-open:main-45-${KVER} as ublue-kmods
+FROM ghcr.io/ublue-os/akmods-nvidia-open:main-45 as ublue-kmods
 FROM base AS nvidia
 
 ARG KVER
@@ -157,10 +152,25 @@ RUN dnf5 config-manager $DNF_ARGS setopt \
     rpmfusion-nonfree.excludepkgs="*nvidia*" \
     rpmfusion-nonfree-updates.excludepkgs="*nvidia*"
 
+RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
+    --mount=type=tmpfs,dst=/var/log \
+    set -euo pipefail && \
+    TARGET_KVER=$(rpm -qp --requires /tmp/rpms/kmods/kmod-nvidia*.rpm | grep -oP 'kernel-uname-r\s*=\s*\K\S+' | head -n1) && \
+    CURRENT_KVER=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core | head -n1) && \
+    if [ "$CURRENT_KVER" != "$TARGET_KVER" ]; then \
+        dnf5 remove $DNF_ARGS --no-autoremove \
+            kernel kernel-core kernel-modules kernel-modules-core kernel-modules-extra && \
+        dnf5 install $DNF_ARGS --enablerepo=updates-archive \
+            "kernel-${TARGET_KVER}" \
+            "kernel-core-${TARGET_KVER}" \
+            "kernel-modules-${TARGET_KVER}" \
+            "kernel-modules-core-${TARGET_KVER}" \
+            "kernel-modules-extra-${TARGET_KVER}"; \
+    fi
+
 COPY --from=ublue-kmods /rpms /tmp/rpms
-RUN --mount=type=cache,dst=/var/cache/ \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
+RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
+    --mount=type=tmpfs,dst=/var/log \
     dnf5 install $DNF_ARGS /tmp/rpms/ublue-os/ublue-os-nvidia*.rpm && \
     dnf5 install $DNF_ARGS \
         --enablerepo=fedora-nvidia \
@@ -176,9 +186,8 @@ RUN --mount=type=cache,dst=/var/cache/ \
         vulkan-loader && \
     rm -rf /tmp/rpms
 
-RUN --mount=type=cache,dst=/var/cache/ \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
+RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
+    --mount=type=tmpfs,dst=/var/log \
     dnf5 install $DNF_ARGS \
         --enablerepo=nvidia-container-toolkit \
         nvidia-container-toolkit \

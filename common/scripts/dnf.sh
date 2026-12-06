@@ -13,19 +13,12 @@ read_yq_list() {
     printf '%s' "$output"
 }
 
-DNF_REMOVE_TEXT=$(read_yq_list '.dnf.remove')
-DNF_COPRS_TEXT=$(read_yq_list '.dnf.coprs')
-DNF_COPR_PACKAGES_TEXT=$(read_yq_list '.dnf.copr_packages')
-DNF_BASE_TEXT=$(read_yq_list '.dnf.base')
-DNF_LATEX_TEXT=$(read_yq_list '.dnf.latex')
-DNF_FROM_URL_TEXT=$(read_yq_list '.dnf.from_url')
-
-mapfile -t DNF_REMOVE <<< "$DNF_REMOVE_TEXT"
-mapfile -t DNF_COPRS <<< "$DNF_COPRS_TEXT"
-mapfile -t DNF_COPR_PACKAGES <<< "$DNF_COPR_PACKAGES_TEXT"
-mapfile -t DNF_BASE <<< "$DNF_BASE_TEXT"
-mapfile -t DNF_LATEX <<< "$DNF_LATEX_TEXT"
-mapfile -t DNF_FROM_URL <<< "$DNF_FROM_URL_TEXT"
+DNF_REMOVE=($(yq -r '.dnf.remove | .[]' $CONFIG_FILE))
+DNF_COPRS=($(yq -r '.dnf.coprs | .[]' $CONFIG_FILE))
+DNF_COPR_PACKAGE=($(yq -r '.dnf.copr_packages | .[]' $CONFIG_FILE))
+DNF_BASE=($(yq -r '.dnf.base | .[]' $CONFIG_FILE))
+DNF_LATEX=($(yq -r '.dnf.latex | .[]' $CONFIG_FILE))
+DNF_FROM_URL=($(yq -r '.dnf.from_url | .[]' $CONFIG_FILE))
 
 dnf5 install "${DNF_ARGS[@]}" \
     "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm" \
@@ -71,12 +64,16 @@ for copr in "${DNF_COPRS[@]}"; do
     dnf5 "${DNF_ARGS[@]}" copr enable "$copr"
 done
 
-dnf5 swap "${DNF_ARGS[@]}" ffmpeg-free ffmpeg --allowerasing
+if ! rpm -V ffmpeg &> /dev/null ; then
+    dnf5 swap "${DNF_ARGS[@]}" ffmpeg-free ffmpeg --allowerasing
+fi
 
-dnf5 install "${DNF_ARGS[@]}" \
-    --setopt="install_weak_deps=False" \
-    --exclude=PackageKit-gstreamer-plugin \
-    @multimedia
+if ! yq -e '.dnf.multimedia' $CONFIG_FILE &>/dev/null ; then
+    dnf5 install "${DNF_ARGS[@]}" \
+        --setopt="install_weak_deps=False" \
+        --exclude=PackageKit-gstreamer-plugin \
+        @multimedia
+fi
 
 mkdir -p /var/opt /usr/lib/opt
 dnf5 install "${DNF_ARGS[@]}" --allowerasing "${DNF_BASE[@]}" "${DNF_COPR_PACKAGES[@]}"
@@ -86,9 +83,12 @@ for dir in /var/opt/*/; do
     mv "$dir" "/usr/lib/opt/$name"
 done
 
-dnf5 install "${DNF_ARGS[@]}" \
-    --setopt=tsflags=nodocs \
-    "${DNF_LATEX[@]}"
+if ! yq -e '.dnf.latex' $CONFIG_FILE &>/dev/null ; then
+    dnf5 install "${DNF_ARGS[@]}" \
+        --setopt=tsflags=nodocs \
+        "${DNF_LATEX[@]}"
+fi
+
 
 SYSTEMD_OFFLINE=1 dnf5 install "${DNF_ARGS[@]}" \
     netbird netbird-ui network-manager-netbird
