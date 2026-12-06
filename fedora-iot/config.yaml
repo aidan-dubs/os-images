@@ -23,17 +23,7 @@ dnf:
     - cockpit-sosreport
     - cockpit-storaged
     - cockpit-system
-    - grafana
-    - grafana-pcp
-    - grafana-selinux
-    - pcp-pmda-libvirt
-    - pcp-pmda-lmsensors
-    - pcp-pmda-mounts
-    - pcp-pmda-podman
-    - pcp-pmda-smart
-    - pcp-pmda-sockets
-    - pcp-pmda-systemd
-    - valkey
+    - pcp
     # Hardware and performance monitoring
     - smartmontools
     - nvme-cli
@@ -140,3 +130,4 @@ dnf:
     # - rubygem-bundler
   from_url:
     - https://storage.googleapis.com/minikube/releases/latest/minikube-latest.x86_64.rpm
+  netbird: true

@@ -90,9 +90,18 @@ if ! yq -e '.dnf.latex' $CONFIG_FILE &>/dev/null ; then
 fi
 
 
-SYSTEMD_OFFLINE=1 dnf5 install "${DNF_ARGS[@]}" \
-    netbird netbird-ui network-manager-netbird
-rpm -q netbird netbird-ui network-manager-netbird
+if ! yq -e '.dnf.netbird' $CONFIG_FILE &>/dev/null ; then
+    SYSTEMD_OFFLINE=1 dnf5 install "${DNF_ARGS[@]}" \
+        netbird network-manager-netbird
+    rpm -q netbird network-manager-netbird
+
+fi
+
+if ! yq -e '.dnf.netbird-ui' $CONFIG_FILE &>/dev/null ; then
+    SYSTEMD_OFFLINE=1 dnf5 install "${DNF_ARGS[@]}" \
+        netbird-ui
+    rpm -q netbird-ui
+fi
 
 dnf5 install "${DNF_ARGS[@]}" \
     --setopt=tsflags=nodocs \

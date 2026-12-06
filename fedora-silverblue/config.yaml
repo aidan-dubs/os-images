@@ -164,6 +164,7 @@ dnf:
     - https://storage.googleapis.com/minikube/releases/latest/minikube-latest.x86_64.rpm
   multimedia: true
   netbird: true
+  netbird-ui: true
 gnome:
   extensions:
     - pip-on-top@rafostar.github.com
