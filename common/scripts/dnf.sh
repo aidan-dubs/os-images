@@ -15,7 +15,7 @@ read_yq_list() {
 
 DNF_REMOVE=($(yq -r '.dnf.remove | .[]' $CONFIG_FILE))
 DNF_COPRS=($(yq -r '.dnf.coprs | .[]' $CONFIG_FILE))
-DNF_COPR_PACKAGE=($(yq -r '.dnf.copr_packages | .[]' $CONFIG_FILE))
+DNF_COPR_PACKAGES=($(yq -r '.dnf.copr_packages | .[]' $CONFIG_FILE))
 DNF_BASE=($(yq -r '.dnf.base | .[]' $CONFIG_FILE))
 DNF_LATEX=($(yq -r '.dnf.latex | .[]' $CONFIG_FILE))
 DNF_FROM_URL=($(yq -r '.dnf.from_url | .[]' $CONFIG_FILE))
