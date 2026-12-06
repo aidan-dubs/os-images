@@ -53,6 +53,7 @@ jobs:
             --cap-add=NET_ADMIN \
             --build-context cosign=./cosign/ \
             --build-context common=./common/ \
+            --secret=id=mok-priv,env=MOK_PRIV \
             --build-context \
             base=container-image://$REGISTRY/$OWNER/$IMAGE_NAME:unchunked \
             --build-arg "REGISTRY=$REGISTRY" \
@@ -60,6 +61,12 @@ jobs:
             --build-arg "KVER=${{ inputs.kver }}" \
             --target "$VAR" -t "$REGISTRY/$OWNER/$IMAGE_NAME-$VAR:unchunked" \
             -f Containerfile ./${CONTEXT}/
+      - name: Bootc lint
+        run: >
+            buildah run
+            --rm
+            $REGISTRY/$OWNER/$IMAGE_NAME:unchunked
+            bootc container lint --no-truncate
 
   publish-variant:
     needs: build-variant

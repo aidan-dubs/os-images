@@ -85,6 +85,7 @@ jobs:
           --build-arg "REGISTRY=$REGISTRY"
           --build-arg "UNTAGGED_IMAGE=$REGISTRY/$OWNER/$IMAGE_NAME"
           --secret=id=ostree-auth,src="$UPDATE_AUTHFILE"
+          --secret=id=mok-priv,env=MOK_PRIV
           --target $TARGET -t "$REGISTRY/$OWNER/$IMAGE_NAME:unchunked"
           -f Containerfile ./${CONTEXT}/
       - name: Get Kernel Version
@@ -94,6 +95,12 @@ jobs:
           '{{index .OCIv1.Config.Labels "ostree.linux"}}'
           "$REGISTRY/$OWNER/$IMAGE_NAME:unchunked")
           >> $FORGEJO_OUTPUT
+      - name: Bootc lint
+        run: >
+            buildah run
+            --rm
+            $REGISTRY/$OWNER/$IMAGE_NAME:unchunked
+            bootc container lint --no-truncate
 
   publish-base:
     needs: build-base
