@@ -98,7 +98,6 @@ jobs:
       - name: Bootc lint
         run: >
             buildah run
-            --rm
             $REGISTRY/$OWNER/$IMAGE_NAME:unchunked
             bootc container lint --no-truncate
 
