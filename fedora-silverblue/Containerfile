@@ -3,8 +3,8 @@ FROM quay.io/fedora/fedora-silverblue:45 as base
 
 RUN echo -e "max_parallel_downloads=20" >> /etc/dnf/dnf.conf
 
-COPY topgrade.toml /etc/topgrade.toml
 COPY topgrade-user.toml /etc/skel/.config/topgrade.toml
+COPY topgrade.toml /etc/topgrade.toml
 COPY --from=common --chmod=0644 tmpfiles.d/opt-fix.conf /usr/lib/tmpfiles.d/opt-fix.conf
 
 RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
@@ -33,6 +33,7 @@ local({
     .libPaths(c(user_library, .libPaths()))
 })
 EOF
+
 ADD https://github.com/dpejoh/Adwaita-colors/archive/refs/heads/main.tar.gz /tmp/adwaita-colors-main.tar.gz
 
 RUN set -eux; \
