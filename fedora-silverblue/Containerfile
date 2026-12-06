@@ -168,6 +168,12 @@ RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
         nvtop \
         vulkan-loader
 
+RUN --mount=type=cache,dst=/var/cache/ \
+    --mount=type=cache,dst=/var/cache/libdnf5 \
+    --mount=type=cache,dst=/var/log \
+    dnf5 config-manager addrepo $DNF_ARGS \
+    --from-repofile=https://nvidia.github.io/libnvidia-container/stable/rpm/nvidia-container-toolkit.repo
+
 RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
     --mount=type=tmpfs,dst=/var/log \
     dnf5 install $DNF_ARGS \
