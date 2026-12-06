@@ -110,7 +110,7 @@ jobs:
                   "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}:latest" \
                   "docker://$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}:latest"
               buildah rmi -f "$REPO:unchunked" "$REPO:latest" || true
-              buildah prune --filter until=12h
+              podman image prune --filter until=12h
           done
       - run: |
           for VAR in "" $VARIANTS; do
