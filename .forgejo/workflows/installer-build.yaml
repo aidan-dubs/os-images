@@ -14,6 +14,8 @@ jobs:
       credentials:
         username: ${{ vars.BOT_USER }}
         password: ${{ secrets.BOT_TOKEN }}
+      volumes:
+        - cache-${{ inputs.image }}:/var/lib/containers
     env:
       REGISTRY: ${{ vars.REGISTRY }}
       OWNER: ${{ vars.OWNER }}
