@@ -1,7 +1,7 @@
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 5 * * *"
+  # schedule:
+  #   - cron: "0 5 * * *"
   push:
     branches:
       - main
@@ -11,9 +11,8 @@ on:
       - "common/scripts/setup-pcp-pmdas.sh"
       - "cosign/**"
       - ".forgejo/ci-buildah/**"
-      - ".forgejo/scripts/**"
-      - ".forgejo/workflows/iot-build.yaml"
-      - ".forgejo/workflows/bootc-build.yaml"
+      # - ".forgejo/scripts/**"
+      # - ".forgejo/workflows/iot-build.yaml"
 concurrency:
   group: iot-images
   cancel-in-progress: false

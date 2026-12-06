@@ -1,112 +1,19 @@
 ARG KVER
 FROM quay.io/fedora/fedora-silverblue:45 as base
 
-ARG DNF_ARGS="--assumeyes --setopt=keepcache=1 --setopt=max_parallel_downloads=20"
-
 RUN echo -e "max_parallel_downloads=20" >> /etc/dnf/dnf.conf
-
-RUN mkdir -p /etc/flatpak/remotes.d && \
-    curl --retry 3 -Lo /etc/flatpak/remotes.d/flathub.flatpakrepo https://dl.flathub.org/repo/flathub.flatpakrepo
-
-RUN systemctl disable flatpak-add-fedora-repos.service && \
-    rm -f /usr/lib/systemd/system/flatpak-add-fedora-repos.service
-
-ARG DNF_REMOVE 
-
-RUN --mount=type=cache,dst=/var/cache/ \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    dnf5 remove $DNF_ARGS $DNF_REMOVE && \
-    printf '\nexcludepkgs=%s\n' "$(printf '%s' "$DNF_REMOVE" | tr ' ' ',')" \
-        >> /etc/dnf/dnf.conf
-
-RUN --mount=type=cache,dst=/var/cache \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    dnf5 install $DNF_ARGS https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm
-
-RUN --mount=type=cache,dst=/var/cache \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    sudo rpm --import https://packages.microsoft.com/keys/microsoft.asc && \
-    sudo dnf $DNF_ARGS config-manager addrepo \
-      --id=code \
-      --save-filename=vscode \
-      --set=name="Visual Studio Code" \
-      --set=baseurl=https://packages.microsoft.com/yumrepos/vscode \
-      --set=enabled=1 \
-      --set=gpgcheck=1 \
-      --set=gpgkey=https://packages.microsoft.com/keys/microsoft.asc
-
-RUN --mount=type=cache,dst=/var/cache \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    sudo dnf $DNF_ARGS config-manager addrepo \
-      --id=netbird \
-      --save-filename=netbird \
-      --set=name="netbird" \
-      --set=baseurl=https://pkgs.netbird.io/yum/ \
-      --set=enabled=1 \
-      --set=gpgcheck=1 \
-      --set=repo_gpgcheck=1 \
-      --set=gpgkey=https://pkgs.netbird.io/yum/repodata/repomd.xml.key
-
-RUN --mount=type=cache,dst=/var/cache \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    sudo dnf $DNF_ARGS config-manager addrepo \
-      --id=google-chrome \
-      --save-filename=google-chrome \
-      --set=name="google-chrome" \
-      --set=baseurl=https://dl.google.com/linux/chrome/rpm/stable/x86_64 \
-      --set=enabled=1 \
-      --set=gpgcheck=1 \
-      --set=gpgkey=https://dl.google.com/linux/linux_signing_key.pub
-
-RUN --mount=type=cache,dst=/var/cache/ \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    dnf5 config-manager $DNF_ARGS setopt fedora-cisco-openh264.enabled=1
-
-ARG DNF_COPRS
-
-RUN --mount=type=cache,dst=/var/cache/ \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    for copr in $DNF_COPRS; do \
-        dnf5 $DNF_ARGS copr enable "$copr"; \
-    done
-
-RUN --mount=type=cache,dst=/var/cache/ \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    dnf5 swap $DNF_ARGS ffmpeg-free ffmpeg --allowerasing
-
-RUN --mount=type=cache,dst=/var/cache/ \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    dnf5 install $DNF_ARGS \
-        --setopt="install_weak_deps=False" \
-        --exclude=PackageKit-gstreamer-plugin \
-        @multimedia
-
-ARG DNF_COPR_PACKAGES DNF_BASE 
-
-RUN --mount=type=cache,dst=/var/cache/ \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    mkdir -p /var/opt /usr/lib/opt && \
-    dnf5 $DNF_ARGS install --allowerasing $DNF_BASE $DNF_COPR_PACKAGES && \
-    for dir in /var/opt/*/; do \
-        [ -d "$dir" ] || continue; \
-        name=$(basename "$dir"); \
-        mv "$dir" "/usr/lib/opt/$name"; \
-    done
-
-COPY --from=common --chmod=0644 tmpfiles.d/opt-fix.conf /usr/lib/tmpfiles.d/opt-fix.conf
 
 COPY topgrade.toml /etc/topgrade.toml
 COPY topgrade-user.toml /etc/skel/.config/topgrade.toml
+COPY --from=common --chmod=0644 tmpfiles.d/opt-fix.conf /usr/lib/tmpfiles.d/opt-fix.conf
+
+
+RUN --mount=type=cache,dst=/var/cache/ \
+    --mount=type=cache,dst=/var/cache/libdnf5 \
+    --mount=type=cache,dst=/var/log \
+    --mount=type=bind,from=common,source=scripts/dnf.sh,destination=/build/dnf.sh,relabel=shared \
+    --mount=type=bind,source=config.yaml,destination=/build/config.yaml \
+    bash /build/dnf.sh /build/config.yaml
 
 RUN touch /etc/default/grub && \
     if grep -q '^GRUB_DISABLE_OS_PROBER=' /etc/default/grub; then \
@@ -128,7 +35,6 @@ local({
     .libPaths(c(user_library, .libPaths()))
 })
 EOF
-
 ADD https://github.com/dpejoh/Adwaita-colors/archive/refs/heads/main.tar.gz /tmp/adwaita-colors-main.tar.gz
 
 RUN set -eux; \
@@ -146,83 +52,27 @@ RUN desktop-file-edit --set-key=NoDisplay --set-value=true /usr/share/applicatio
 RUN desktop-file-edit --set-key=NoDisplay --set-value=true /usr/share/applications/java-25-openjdk-jconsole.desktop
 RUN desktop-file-edit --set-key=NoDisplay --set-value=true /usr/share/applications/java-latest-openjdk-jconsole.desktop
 
-ARG DNF_LATEX 
-
-RUN --mount=type=cache,dst=/var/cache/ \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    dnf5 install $DNF_ARGS \
-        --setopt=tsflags=nodocs \
-         $DNF_LATEX
-
-RUN --mount=type=cache,dst=/var/cache/ \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    SYSTEMD_OFFLINE=1 dnf5 install $DNF_ARGS \
-        netbird netbird-ui network-manager-netbird && \
-    rpm -q netbird netbird-ui network-manager-netbird
-
 # RUN --mount=type=cache,dst=/var/cache/ \
 #     --mount=type=cache,dst=/var/cache/libdnf5 \
 #     --mount=type=cache,dst=/var/log \
 #     dnf5 group install $GROUPS
 
-ARG DNF_FROM_URL
-RUN --mount=type=cache,dst=/var/cache/ \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    dnf5 install $DNF_ARGS \
-        --setopt=tsflags=nodocs \
-         $DNF_FROM_URL
 
-ARG GNOME_EXTENSIONS
-
-# Download the rest from extensions.gnome.org
-RUN set -eu; \
-    SHELL_VER=$(gnome-shell --version | grep -oP '\d+' | head -1); \
-    echo "GNOME Shell major version: ${SHELL_VER}"; \
-    for UUID in ${GNOME_EXTENSIONS}; do \
-      case "$UUID" in *gcampax*) continue;; esac; \
-      if ! DL=$(curl -fsSL -G "https://extensions.gnome.org/extension-info/" \
-                 --data-urlencode "uuid=${UUID}" \
-                 --data-urlencode "shell_version=${SHELL_VER}" \
-               | python3 -c 'import sys,json; print(json.load(sys.stdin)["download_url"])') \
-         || [ -z "$DL" ]; then \
-        echo "WARNING: no compatible build of ${UUID} for Shell ${SHELL_VER}, skipping" >&2; \
-        continue; \
-      fi; \
-      DEST="/usr/share/gnome-shell/extensions/${UUID}"; \
-      mkdir -p "$DEST"; \
-      curl -fsSL "https://extensions.gnome.org${DL}" -o /tmp/ext.zip; \
-      unzip -q -o /tmp/ext.zip -d "$DEST"; \
-      rm /tmp/ext.zip; \
-      if [ -d "$DEST/schemas" ]; then glib-compile-schemas "$DEST/schemas"; fi; \
-    done; \
-    test -f /usr/share/gnome-shell/extensions/auto-adwaita-colors@celiopy/metadata.json; \
-    chmod -R u=rwX,go=rX /usr/share/gnome-shell/extensions/
-
-# Enable them by default for all users
-RUN set -eux; \
-    mkdir -p /etc/dconf/db/local.d; \
-    LIST=$(printf "'%s'," ${GNOME_EXTENSIONS} | sed 's/,$//'); \
-    printf "[org/gnome/shell]\nenabled-extensions=[%s]\n" "$LIST" > /etc/dconf/db/local.d/00-extensions; \
-    dconf update
+RUN --mount=type=bind,from=common,source=scripts/gnome-extensions.sh,destination=/build/gnome-extensions.sh,relabel=shared \
+    --mount=type=bind,source=config.yaml,destination=/build/config.yaml \
+    bash /build/gnome-extensions.sh /build/config.yaml
 
 
-COPY --from=common --chmod=0755 flatpak-manager/flatpak-manager.sh /usr/libexec/flatpak-manager.sh
-COPY --from=common flatpak-manager/flatpak-manager.service /usr/lib/systemd/system/flatpak-manager.service
 COPY --from=common --chmod=0755 luks/enroll-tpm2.sh /usr/libexec/enroll-tpm2.sh
 COPY --from=common luks/enroll-tpm2.service /usr/lib/systemd/system/enroll-tpm2.service
 COPY --from=common systemd/selinux-etc-relabel.service /usr/lib/systemd/system/selinux-etc-relabel.service
 
 
-ARG FLATPAKS
-
-RUN mkdir -p /usr/share/flatpak-manager \
-    && printf '%s\n' $FLATPAKS > /usr/share/flatpak-manager/flatpaks.txt
-
-
-RUN systemctl enable flatpak-manager.service
+RUN --mount=type=bind,from=common,source=scripts/flatpak.sh,destination=/build/flatpak.sh,relabel=shared \
+    --mount=type=bind,from=common,source=flatpak-manager/flatpak-manager.sh,destination=/build/flatpak-manager.sh,relabel=shared \
+    --mount=type=bind,from=common,source=flatpak-manager/flatpak-manager.service,destination=/build/flatpak-manager.service,relabel=shared \
+    --mount=type=bind,source=config.yaml,destination=/build/config.yaml \
+    bash /build/flatpak.sh /build/config.yaml
 RUN systemctl enable enroll-tpm2.service
 RUN systemctl enable selinux-etc-relabel.service
 RUN sed -i 's/#Storage=auto/Storage=persistent/' /usr/lib/systemd/journald.conf

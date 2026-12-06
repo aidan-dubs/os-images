@@ -1,7 +1,7 @@
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 5 * * *"
+  # schedule:
+  #   - cron: "0 5 * * *"
   push:
     branches:
       - main
@@ -10,8 +10,8 @@ on:
       - "cosign/**"
       - ".forgejo/ci-buildah/**"
       - ".forgejo/scripts/**"
-      - ".forgejo/workflows/kinoite-build.yaml"
-      - ".forgejo/workflows/bootc-build.yaml"
+      # - ".forgejo/workflows/kinoite-build.yaml"
+      # - ".forgejo/workflows/bootc-build.yaml"
 concurrency:
   group: kinoite-images
   cancel-in-progress: false
