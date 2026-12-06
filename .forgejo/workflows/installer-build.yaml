@@ -33,9 +33,7 @@ jobs:
             --password-stdin "$REGISTRY"
         env:
           UPDATE_TOKEN: ${{ secrets.UPDATE_TOKEN }}
-      - run: >
-          bash ./anaconda-installer/generate-boot-entries.sh
-            "$REGISTRY" "$OWNER" ./anaconda-installer/bootc/iso.yaml
+      - run: bash ./anaconda-installer/generate-boot-entries.sh "$REGISTRY" "$OWNER" ./anaconda-installer/bootc/iso.yaml
       - run: |
           buildah build \
             --layers \
