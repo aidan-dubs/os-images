@@ -155,6 +155,8 @@ RUN dnf5 config-manager $DNF_ARGS setopt \
     rpmfusion-nonfree.excludepkgs="*nvidia*" \
     rpmfusion-nonfree-updates.excludepkgs="*nvidia*"
 
+COPY --from=ublue-kmods /rpms /tmp/rpms
+
 RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
     --mount=type=tmpfs,dst=/var/log \
     set -euo pipefail && \
@@ -171,7 +173,6 @@ RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
             "kernel-modules-extra-${TARGET_KVER}"; \
     fi
 
-COPY --from=ublue-kmods /rpms /tmp/rpms
 RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
     --mount=type=tmpfs,dst=/var/log \
     dnf5 install $DNF_ARGS /tmp/rpms/ublue-os/ublue-os-nvidia*.rpm && \

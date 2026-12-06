@@ -1,3 +1,4 @@
+run-name: IoT Workflow
 on:
   workflow_dispatch:
   # schedule:
@@ -15,6 +16,7 @@ on:
 enable-email-notifications: true
 jobs:
   build:
+    name: Build IoT
     uses: ./.forgejo/workflows/bootc-build.yaml
     secrets: inherit
     with:

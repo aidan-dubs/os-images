@@ -53,12 +53,13 @@ jobs:
           --username "$BOT_USER" --password "$BOT_TOKEN"
   build-base:
     runs-on: runner
-    concurrency: image-build
     container:
       image: ${{ vars.CI_IMAGE }}
       credentials:
         username: ${{ vars.BOT_USER }}
         password: ${{ secrets.BOT_TOKEN }}
+      volumes:
+        - cache-${{ inputs.image }}:/var/lib/containers
     outputs:
       kver: ${{ steps.get-kver.outputs.kver }}
     steps:

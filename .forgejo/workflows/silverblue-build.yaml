@@ -1,3 +1,5 @@
+---
+run-name: Silverblue Workflow
 on:
   workflow_dispatch:
   schedule:
@@ -17,6 +19,7 @@ on:
 enable-email-notifications: true
 jobs:
   build:
+    name: Build Silverblue
     uses: ./.forgejo/workflows/bootc-build.yaml
     secrets: inherit
     with:

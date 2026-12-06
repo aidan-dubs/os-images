@@ -36,12 +36,13 @@ jobs:
   build-variant:
     name: Build ${{inputs.image}}-${{inputs.variant}}
     runs-on: runner
-    concurrency: image-build
     container:
       image: ${{ vars.CI_IMAGE }}
       credentials:
         username: ${{ vars.BOT_USER }}
         password: ${{ secrets.BOT_TOKEN }}
+      volumes:
+        - cache-${{ inputs.image }}:/var/lib/containers
     steps:
       - uses: actions/checkout@v7
       - name: Build image
