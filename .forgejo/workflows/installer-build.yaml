@@ -11,6 +11,9 @@ jobs:
     runs-on: runner
     container:
       image: ${{ vars.CI_IMAGE }}
+      credentials:
+        username: ${{ vars.BOT_USER }}
+        password: ${{ secrets.BOT_TOKEN }}
     env:
       REGISTRY: ${{ vars.REGISTRY }}
       OWNER: ${{ vars.OWNER }}
@@ -55,6 +58,9 @@ jobs:
         --security-opt seccomp=unconfined
         --security-opt label=disable
         --cap-add=ALL
+      credentials:
+        username: ${{ vars.BOT_USER }}
+        password: ${{ secrets.BOT_TOKEN }}
     env:
       SERVER_URL: ${{ forgejo.server_url }}
       REGISTRY: ${{ vars.REGISTRY }}
