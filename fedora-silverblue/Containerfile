@@ -148,9 +148,10 @@ ARG KVER
 ARG DNF_ARGS="--assumeyes --setopt=keepcache=1 --setopt=max_parallel_downloads=20"
 
 COPY --from=cosign MOK.der /etc/pki/akmods/certs/public_key.der
-RUN --mount=type=secret,id=mok-priv,target=/etc/pki/akmods/private/private_key.priv \
+RUN --mount=type=secret,id=mok-priv,target=/etc/pki/akmods/private/private_key.priv,mode=0444 \
     dnf5 install $DNF_ARGS --setopt=tsflags=noscripts akmod-nvidia "kernel-devel-${KVER}" && \
-    akmods --force --kernels "${KVER}" --kmod nvidia
+    akmods --force --kernels "${KVER}" --kmod nvidia && \
+    depmod -a "${KVER}"
 
 RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
     --mount=type=tmpfs,dst=/var/log \
@@ -186,6 +187,9 @@ RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
 RUN install -Dm644 /dev/stdin /usr/lib/bootc/kargs.d/00-nvidia.toml <<'EOF'
 kargs = ["rd.driver.blacklist=nouveau", "modprobe.blacklist=nouveau", "nvidia-drm.modeset=1" , "nvidia-drm.fbdev=1"]
 EOF
+
+RUN --mount=type=bind,from=common,source=scripts/,destination=/build,relabel=shared \
+    bash /build/initramfs.sh
 
 # FROM ghcr.io/ublue-os/akmods-nvidia-open:main-45-${KVER} as ublue-kmods
 FROM ghcr.io/ublue-os/akmods-nvidia-open:main-45-7.3.4-300.fc45.x86_64 as ublue-kmods
