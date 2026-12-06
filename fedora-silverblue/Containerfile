@@ -150,22 +150,24 @@ ARG DNF_ARGS="--assumeyes --setopt=keepcache=1 --setopt=max_parallel_downloads=2
 RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
     --mount=type=tmpfs,dst=/var/log \
     dnf5 install $DNF_ARGS \
-        akmod-nvidia \
+        akmods \
+        xorg-x11-drv-nvidia \
         xorg-x11-drv-nvidia-cuda \
         xorg-x11-drv-nvidia-cuda-libs \
         xorg-x11-drv-nvidia-libs \
+        xorg-x11-drv-nvidia-power \
         nvidia-persistenced \
         nv-codec-headers \
         libva-nvidia-driver \
         libva-utils \
         vdpauinfo \
         nvtop \
-        vulkan-loader && \
-    rm -rf /tmp/rpms
+        vulkan-loader
 
 COPY --from=cosign MOK.der /etc/pki/akmods/certs/public_key.der
 RUN --mount=type=secret,id=mok-priv,target=/etc/pki/akmods/private/private_key.priv \
-        akmods --force --kernels "${KVER}" --kmod nvidia
+    dnf5 install $DNF_ARGS --setopt=tsflags=noscripts akmod-nvidia && \
+    akmods --force --kernels "${KVER}" --kmod nvidia
 
 RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
     --mount=type=tmpfs,dst=/var/log \
@@ -179,8 +181,6 @@ RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
 RUN install -Dm644 /dev/stdin /usr/lib/bootc/kargs.d/00-nvidia.toml <<'EOF'
 kargs = ["rd.driver.blacklist=nouveau", "modprobe.blacklist=nouveau", "nvidia-drm.modeset=1" , "nvidia-drm.fbdev=1"]
 EOF
-
-ADD https://github.com/ublue-os/akmods/raw/main/certs/public_key.der /etc/pki/akmods/certs/akmods-ublue.der
 
 # FROM ghcr.io/ublue-os/akmods-nvidia-open:main-45-${KVER} as ublue-kmods
 FROM ghcr.io/ublue-os/akmods-nvidia-open:main-45-7.3.4-300.fc45.x86_64 as ublue-kmods

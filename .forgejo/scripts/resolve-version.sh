@@ -25,21 +25,22 @@ else
     exit 1
 fi
 
-existing_indexes=$(
-    skopeo list-tags "docker://$registry_repo" |
+if tags_json=$(skopeo list-tags "docker://$registry_repo" 2>/dev/null); then
+    existing_indexes=$(
         jq -r --arg prefix "$version_prefix." '
             .Tags[]?
             | select(startswith($prefix))
             | ltrimstr($prefix)
             | select(test("^[0-9]+$"))
-        '
-)
-while IFS= read -r index; do
-    [[ $index =~ ^[0-9]+$ ]] || continue
-    index=$((10#$index))
-    if (( index > max_index )); then
-        max_index=$index
-    fi
-done <<< "$existing_indexes"
+        ' <<< "$tags_json"
+    )
+    while IFS= read -r index; do
+        [[ $index =~ ^[0-9]+$ ]] || continue
+        index=$((10#$index))
+        if (( index > max_index )); then
+            max_index=$index
+        fi
+    done <<< "$existing_indexes"
+fi
 
 printf '%s.%s\n' "$version_prefix" "$((max_index + 1))"
