@@ -68,7 +68,7 @@ if ! rpm -V ffmpeg &> /dev/null ; then
     dnf5 swap "${DNF_ARGS[@]}" ffmpeg-free ffmpeg --allowerasing
 fi
 
-if ! yq -e '.dnf.multimedia' $CONFIG_FILE &>/dev/null ; then
+if yq -e '.dnf.multimedia' $CONFIG_FILE &>/dev/null ; then
     dnf5 install "${DNF_ARGS[@]}" \
         --setopt="install_weak_deps=False" \
         --exclude=PackageKit-gstreamer-plugin \
@@ -83,21 +83,20 @@ for dir in /var/opt/*/; do
     mv "$dir" "/usr/lib/opt/$name"
 done
 
-if ! yq -e '.dnf.latex' $CONFIG_FILE &>/dev/null ; then
+if yq -e '.dnf.latex' $CONFIG_FILE &>/dev/null ; then
     dnf5 install "${DNF_ARGS[@]}" \
         --setopt=tsflags=nodocs \
         "${DNF_LATEX[@]}"
 fi
 
-
-if ! yq -e '.dnf.netbird' $CONFIG_FILE &>/dev/null ; then
+if yq -e '.dnf.netbird' $CONFIG_FILE &>/dev/null ; then
     SYSTEMD_OFFLINE=1 dnf5 install "${DNF_ARGS[@]}" \
         netbird network-manager-netbird
     rpm -q netbird network-manager-netbird
 
 fi
 
-if ! yq -e '.dnf.netbird-ui' $CONFIG_FILE &>/dev/null ; then
+if yq -e '.dnf.netbird-ui' $CONFIG_FILE &>/dev/null ; then
     SYSTEMD_OFFLINE=1 dnf5 install "${DNF_ARGS[@]}" \
         netbird-ui
     rpm -q netbird-ui
