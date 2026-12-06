@@ -37,7 +37,6 @@ env:
 jobs:
   push:
     name: Push ${{ inputs.image }} ${{ inputs.variant }}
-    needs: rechunk
     runs-on: runner
     container:
       image: ${{ vars.CI_IMAGE }}

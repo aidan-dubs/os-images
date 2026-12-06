@@ -35,7 +35,6 @@ env:
 jobs:
   sign:
     name: Sign ${{ inputs.image }} ${{ inputs.variant }}
-    needs: push
     runs-on: runner
     container:
       image: ${{ vars.CI_IMAGE }}
