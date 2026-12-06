@@ -6,8 +6,9 @@ on:
     branches:
       - main
     paths:
-      - ".forgejo/ci-buildah/**"
       - ".forgejo/scripts/**"
+      - ".forgejo/workflows/bootc-build-fast.yaml"
+      - ".forgejo/workflows/bootc-build.yaml"
       - ".forgejo/workflows/iot-build.yaml"
       - "common/scripts/dnf.sh"
       - "cosign/**"
