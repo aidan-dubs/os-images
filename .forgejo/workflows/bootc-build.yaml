@@ -79,7 +79,6 @@ jobs:
                       --build-arg "UNTAGGED_IMAGE=$REGISTRY/$OWNER/$IMAGE_NAME-$VAR" \
                       --build-arg "KVER=$KVER" \
                       --secret=id=ostree-auth,src="$UPDATE_AUTHFILE" \
-                      --build-arg-file ./${CONTEXT}/argfile.conf \
                       --target "$VAR" -t "$REGISTRY/$OWNER/$IMAGE_NAME-$VAR:unchunked" \
                       -f Containerfile ./${CONTEXT}/
               fi
