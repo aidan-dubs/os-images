@@ -118,7 +118,7 @@ EOF
 
 RUN cat /etc/containers/registries.d/forgejo.yaml
 
-RUN systemctl enable bootc-fetch-apply-updates.timer
+# RUN systemctl enable bootc-fetch-apply-updates.timer
 
 
 RUN rm -rf /usr/local && ln -s ../var/usrlocal /usr/local
