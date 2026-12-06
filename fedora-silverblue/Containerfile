@@ -147,10 +147,14 @@ ARG KVER
 
 ARG DNF_ARGS="--assumeyes --setopt=keepcache=1 --setopt=max_parallel_downloads=20"
 
+COPY --from=cosign MOK.der /etc/pki/akmods/certs/public_key.der
+RUN --mount=type=secret,id=mok-priv,target=/etc/pki/akmods/private/private_key.priv \
+    dnf5 install $DNF_ARGS --setopt=tsflags=noscripts akmod-nvidia "kernel-devel-${KVER}" && \
+    akmods --force --kernels "${KVER}" --kmod nvidia
+
 RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
     --mount=type=tmpfs,dst=/var/log \
     dnf5 install $DNF_ARGS \
-        akmods \
         xorg-x11-drv-nvidia \
         xorg-x11-drv-nvidia-cuda \
         xorg-x11-drv-nvidia-cuda-libs \
@@ -163,11 +167,6 @@ RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
         vdpauinfo \
         nvtop \
         vulkan-loader
-
-COPY --from=cosign MOK.der /etc/pki/akmods/certs/public_key.der
-RUN --mount=type=secret,id=mok-priv,target=/etc/pki/akmods/private/private_key.priv \
-    dnf5 install $DNF_ARGS --setopt=tsflags=noscripts akmod-nvidia && \
-    akmods --force --kernels "${KVER}" --kmod nvidia
 
 RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
     --mount=type=tmpfs,dst=/var/log \
