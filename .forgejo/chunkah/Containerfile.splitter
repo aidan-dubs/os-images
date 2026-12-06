@@ -8,7 +8,7 @@ FROM overridden AS target
 FROM ${CHUNKAH} AS chunkah
 ARG CHUNKAH_ARGS
 RUN --mount=type=bind,target=/run/src,rw \
-RUN --mount=type=bind,source=./chunkah.json,target=/etc/chunkah.json,ro \
+    --mount=type=bind,source=./chunkah.json,target=/etc/chunkah.json,ro \
     --mount=from=target,target=/chunkah,ro \
       chunkah build ${CHUNKAH_ARGS} --config /etc/chunkah.json --output oci:/run/src/out
 
