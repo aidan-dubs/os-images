@@ -43,6 +43,14 @@ jobs:
           printf '%s' "$VARIANTS_JSON" | jq -e '
           type == "array" and all(type == "string" and length > 0)
           '
+      - name: Registry Login
+        run: >
+          buildah login "$REGISTRY"
+          --username "$BOT_USER" --password "$BOT_TOKEN"
+      - name: Cosign Login
+        run: >
+          cosign login "$REGISTRY"
+          --username "$BOT_USER" --password "$BOT_TOKEN"
   build-base:
     runs-on: runner
     concurrency: image-build
@@ -64,7 +72,7 @@ jobs:
             --password-stdin "$REGISTRY"
         env:
           UPDATE_TOKEN: ${{ secrets.UPDATE_TOKEN }}
-      - name: Build base ${{ inputs.image }}
+      - name: Build image
         run: >
           buildah build --layers
           --skip-unused-stages
