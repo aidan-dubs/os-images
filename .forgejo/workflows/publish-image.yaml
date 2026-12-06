@@ -1,0 +1,122 @@
+on:
+  workflow_call:
+    inputs:
+      image:
+        description: "Image name"
+        required: true
+        type: string
+      context:
+        description: "Context path"
+        required: true
+        type: string
+      variant:
+        description: "Variant getting published"
+        required: false
+        default: ""
+        type: string
+
+env:
+  SERVER_URL: ${{ forgejo.server_url }}
+  REGISTRY: ${{ vars.REGISTRY }}
+  OWNER: ${{ forgejo.repository_owner }}
+  BUILDAH_ISOLATION: chroot
+  BOT_USER: ${{ vars.BOT_USER }}
+  BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+  IMAGE_NAME: ${{ inputs.image }}
+  CONTEXT: ${{ inputs.context }}
+  TARGET: base
+  UPDATE_AUTHFILE: ./update-auth.json
+  VAR: ${{ inputs.variant }}
+
+jobs:
+  rechunk:
+    name: Rechunk ${{ inputs.image }} ${{ inputs.variant }}
+    runs-on: runner
+    concurrency: image-rechunk
+    container:
+      image: ${{ vars.CI_IMAGE }}
+      credentials:
+        username: ${{ vars.BOT_USER }}
+        password: ${{ secrets.BOT_TOKEN }}
+    outputs:
+      image_ver: ${{ steps.rechunk.outputs.image_ver }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Rechunk base ${{ inputs.image }}
+        id: rechunk
+        run: |
+          REPO="$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}"
+          VERSION=$(bash ./.forgejo/scripts/resolve-version.sh \
+            "$REPO:unchunked" "$REPO" \
+            "./base-version${VAR:+-$VAR}")
+          printf 'image_ver=%s\n' "$VERSION" >> $FORGEJO_OUTPUT
+          podman inspect "$REPO:unchunked" | jq -c . > ./chunkah.json
+          buildah build --no-cache --rm --force-rm \
+            --skip-unused-stages=false \
+            --from "$REPO:unchunked" \
+            --unsetlabel ostree.commit \
+            --unsetlabel ostree.final-diffid \
+            --build-arg "CHUNKAH_ARGS=--prune /sysroot/ --prune /run/" \
+            --label containers.bootc=1 \
+            --label ostree.bootable=true \
+            --label "org.opencontainers.image.version=$VERSION" \
+            -t "$REPO:latest" \
+            -f .forgejo/chunkah/Containerfile.splitter \
+            .
+
+  push:
+    name: Push ${{ inputs.image }} ${{ inputs.variant }}
+    needs: rechunk
+    runs-on: runner
+    container:
+      image: ${{ vars.CI_IMAGE }}
+      credentials:
+        username: ${{ vars.BOT_USER }}
+        password: ${{ secrets.BOT_TOKEN }}
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Push base ${{ inputs.image }}
+        id: push
+        run: |
+          buildah push --digestfile ./digest${VAR:+-$VAR} \
+              --compression-level 1 \
+              --compression-format zstd:chunked \
+              "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}:latest" \
+              "docker://$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}:latest"
+          printf "digest=%s\n" "$(cat ./digest${VAR:+-$VAR})" >> $FORGEJO_OUTPUT
+      - name: Give base ${{ inputs.image }} multiple tags
+        run: |
+          DIGEST="${{ steps.push.outputs.digest }}"
+          REPO="$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}"
+          VERSION=${{ needs.rechunk.outputs.image_ver }}
+          STAMP=$(date -u +%Y%m%d-%H%M%S)
+          skopeo copy --preserve-digests \
+          "docker://$REPO@$DIGEST" "docker://$REPO:$VERSION"
+          skopeo copy --preserve-digests \
+          "docker://$REPO@$DIGEST" "docker://$REPO:$STAMP"
+
+  sign:
+    name: Sign ${{ inputs.image }} ${{ inputs.variant }}
+    needs: push
+    runs-on: runner
+    container:
+      image: ${{ vars.CI_IMAGE }}
+      credentials:
+        username: ${{ vars.BOT_USER }}
+        password: ${{ secrets.BOT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Sign base ${{ inputs.image }}
+        run: >
+          cosign sign --yes
+          --key env://COSIGN_PRIVATE_KEY
+          "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}@${{needs.push.outputs.digest}}";
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+      - run: >
+          cosign verify
+          --key cosign/cosign.pub
+          "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}@${{needs.push.outputs.digest}}";

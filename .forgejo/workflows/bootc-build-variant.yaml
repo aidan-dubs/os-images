@@ -1,0 +1,70 @@
+on:
+  workflow_call:
+    inputs:
+      image:
+        description: "Image name"
+        required: true
+        type: string
+      context:
+        description: "Context path"
+        required: true
+        type: string
+      variant:
+        description: "Variant getting published"
+        required: false
+        default: ""
+        type: string
+      kver:
+        description: "Kernal version"
+        required: true
+        type: string
+
+env:
+  SERVER_URL: ${{ forgejo.server_url }}
+  REGISTRY: ${{ vars.REGISTRY }}
+  OWNER: ${{ forgejo.repository_owner }}
+  BUILDAH_ISOLATION: chroot
+  BOT_USER: ${{ vars.BOT_USER }}
+  BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+  IMAGE_NAME: ${{ inputs.image }}
+  CONTEXT: ${{ inputs.context }}
+  TARGET: base
+  UPDATE_AUTHFILE: ./update-auth.json
+  VAR: ${{ inputs.variant }}
+
+jobs:
+  build-variant:
+    name: Build ${{inputs.image}}-${{inputs.variant}}
+    runs-on: runner
+    concurrency: image-build
+    container:
+      image: ${{ vars.CI_IMAGE }}
+      credentials:
+        username: ${{ vars.BOT_USER }}
+        password: ${{ secrets.BOT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build ${{ inputs.image }}
+        run: |
+          buildah build --layers \
+            --pull=missing \
+            --skip-unused-stages \
+            --cap-add=NET_ADMIN \
+            --build-context cosign=./cosign/ \
+            --build-context common=./common/ \
+            --build-context \
+            base=container-image://$REGISTRY/$OWNER/$IMAGE_NAME:unchunked \
+            --build-arg "REGISTRY=$REGISTRY" \
+            --build-arg "UNTAGGED_IMAGE=$REGISTRY/$OWNER/$IMAGE_NAME-$VAR" \
+            --build-arg "KVER=${{ inputs.kver }}" \
+            --target "$VAR" -t "$REGISTRY/$OWNER/$IMAGE_NAME-$VAR:unchunked" \
+            -f Containerfile ./${CONTEXT}/
+
+  publish-variant:
+    needs: build-variant
+    uses: ./.forgejo/workflows/publish-image.yaml
+    secrets: inherit
+    with:
+      image: ${{ inputs.image }}
+      context: ${{ inputs.context }}
+      variant: ${{ inputs.variant }}

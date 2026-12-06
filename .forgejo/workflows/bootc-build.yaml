@@ -10,12 +10,25 @@ on:
         required: true
         type: string
       variants:
-        description: "Variants to build (space seperated)"
+        description: "Variants to build (single quoated json arr)"
         required: false
         default: ""
         type: string
+
+env:
+  SERVER_URL: ${{ forgejo.server_url }}
+  REGISTRY: ${{ vars.REGISTRY }}
+  OWNER: ${{ forgejo.repository_owner }}
+  BUILDAH_ISOLATION: chroot
+  BOT_USER: ${{ vars.BOT_USER }}
+  BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+  IMAGE_NAME: ${{ inputs.image }}
+  CONTEXT: ${{ inputs.context }}
+  TARGET: base
+  UPDATE_AUTHFILE: ./update-auth.json
+
 jobs:
-  bootc-build:
+  pre-validate:
     runs-on: runner
     container:
       image: ${{ vars.CI_IMAGE }}
@@ -23,26 +36,27 @@ jobs:
         username: ${{ vars.BOT_USER }}
         password: ${{ secrets.BOT_TOKEN }}
     env:
-      SERVER_URL: ${{ forgejo.server_url }}
-      REGISTRY: ${{ vars.REGISTRY }}
-      OWNER: ${{ forgejo.repository_owner }}
-      BUILDAH_ISOLATION: chroot
-      BOT_USER: ${{ vars.BOT_USER }}
-      BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
-      IMAGE_NAME: ${{ inputs.image }}
-      CONTEXT: ${{ inputs.context }}
-      TARGET: base
-      VARIANTS: ${{ inputs.variants }}
-      UPDATE_AUTHFILE: ./update-auth.json
+      VARIANTS_JSON: ${{ inputs.variants }}
+    steps:
+      - name: Validate variants json
+        run: >
+          printf '%s' "$VARIANTS_JSON" | jq -e '
+          type == "array" and all(type == "string" and length > 0)
+          '
+  build-base:
+    runs-on: runner
+    concurrency: image-build
+    container:
+      image: ${{ vars.CI_IMAGE }}
+      credentials:
+        username: ${{ vars.BOT_USER }}
+        password: ${{ secrets.BOT_TOKEN }}
+    outputs:
+      kver: ${{ steps.get-kver.outputs.kver }}
     steps:
       - uses: actions/checkout@v7
-      - run: >
-          buildah login "$REGISTRY"
-          --username "$BOT_USER" --password "$BOT_TOKEN"
-      - run: >
-          cosign login "$REGISTRY"
-          --username "$BOT_USER" --password "$BOT_TOKEN"
-      - run: |
+      - name: Setup Authfile
+        run: |
           printf '{}\n' > "$UPDATE_AUTHFILE"
           printf '%s' "$UPDATE_TOKEN" | buildah login \
             --authfile "$UPDATE_AUTHFILE" \
@@ -50,7 +64,8 @@ jobs:
             --password-stdin "$REGISTRY"
         env:
           UPDATE_TOKEN: ${{ secrets.UPDATE_TOKEN }}
-      - run: >
+      - name: Build base ${{ inputs.image }}
+        run: >
           buildah build --layers
           --skip-unused-stages
           --cap-add=NET_ADMIN
@@ -61,80 +76,31 @@ jobs:
           --secret=id=ostree-auth,src="$UPDATE_AUTHFILE"
           --target $TARGET -t "$REGISTRY/$OWNER/$IMAGE_NAME:unchunked"
           -f Containerfile ./${CONTEXT}/
-      - run: |
-          KVER=$(buildah inspect --format \
-              '{{index .OCIv1.Config.Labels "ostree.linux"}}' \
-              "$REGISTRY/$OWNER/$IMAGE_NAME:unchunked")
-          for VAR in $VARIANTS ""; do
-              if [ -n "$VAR" ]; then
-                  buildah build --layers \
-                      --pull=missing \
-                      --skip-unused-stages \
-                      --cap-add=NET_ADMIN \
-                      --build-context cosign=./cosign/ \
-                      --build-context common=./common/ \
-                      --build-context \
-                      base=container-image://$REGISTRY/$OWNER/$IMAGE_NAME:unchunked \
-                      --build-arg "REGISTRY=$REGISTRY" \
-                      --build-arg "UNTAGGED_IMAGE=$REGISTRY/$OWNER/$IMAGE_NAME-$VAR" \
-                      --build-arg "KVER=$KVER" \
-                      --secret=id=ostree-auth,src="$UPDATE_AUTHFILE" \
-                      --target "$VAR" -t "$REGISTRY/$OWNER/$IMAGE_NAME-$VAR:unchunked" \
-                      -f Containerfile ./${CONTEXT}/
-              fi
+      - name: Get Kernel Version
+        id: get-kver
+        run: >
+          printf "kver=%s" $(buildah inspect --format
+          '{{index .OCIv1.Config.Labels "ostree.linux"}}'
+          "$REGISTRY/$OWNER/$IMAGE_NAME:unchunked")
+          >> $FORGEJO_OUTPUT
 
-              REPO="$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}"
-              VERSION=$(bash ./.forgejo/scripts/resolve-version.sh \
-                  "$REPO:unchunked" "$REPO" \
-                  "./base-version${VAR:+-$VAR}")
-              printf '%s\n' "$VERSION" > "./version${VAR:+-$VAR}"
+  publish-base:
+    needs: build-base
+    uses: ./.forgejo/workflows/publish-image.yaml
+    secrets: inherit
+    with:
+      image: ${{ inputs.image }}
+      context: ${{ inputs.context }}
 
-              podman inspect "$REPO:unchunked" | jq -c . > ./chunkah.json
-
-              buildah build --no-cache --rm --force-rm \
-                  --skip-unused-stages=false \
-                  --from "$REPO:unchunked" \
-                  --unsetlabel ostree.commit \
-                  --unsetlabel ostree.final-diffid \
-                  --build-arg "CHUNKAH_ARGS=--prune /sysroot/ --prune /run/" \
-                  --label containers.bootc=1 \
-                  --label ostree.bootable=true \
-                  --label "org.opencontainers.image.version=$VERSION" \
-                  -t "$REPO:latest" \
-                  -f .forgejo/chunkah/Containerfile.splitter \
-                  .
-
-              buildah push --digestfile ./digest${VAR:+-$VAR} \
-                  --compression-level 1 \
-                  --compression-format zstd:chunked \
-                  "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}:latest" \
-                  "docker://$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}:latest"
-              buildah rmi -f "$REPO:unchunked" "$REPO:latest" || true
-              podman image prune -f --filter until=12h
-          done
-      - run: |
-          for VAR in "" $VARIANTS; do
-              DIGEST=$(cat ./digest${VAR:+-$VAR})
-              REPO="$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}"
-              VERSION=$(cat "./version${VAR:+-$VAR}")
-              STAMP=$(date -u +%Y%m%d-%H%M%S)
-              skopeo copy --preserve-digests \
-              "docker://$REPO@$DIGEST" "docker://$REPO:$VERSION"
-              skopeo copy --preserve-digests \
-              "docker://$REPO@$DIGEST" "docker://$REPO:$STAMP"
-          done;
-      - run: >
-          for VAR in "" $VARIANTS; do
-          cosign sign --yes
-          --key env://COSIGN_PRIVATE_KEY
-          "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}@$(cat ./digest${VAR:+-$VAR})";
-          done;
-        env:
-          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
-          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
-      - run: >
-          for VAR in "" $VARIANTS; do
-          cosign verify
-          --key cosign/cosign.pub
-          "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}@$(cat ./digest${VAR:+-$VAR})";
-          done;
+  build-variants:
+    needs: build-base
+    strategy:
+      matrix:
+        variant: ${{ fromJSON(inputs.variants) }}
+    uses: ./.forgejo/workflows/bootc-build-variant.yaml
+    secrets: inherit
+    with:
+      image: ${{ inputs.image }}
+      context: ${{ inputs.context }}
+      variant: ${{ matrix.variant }}
+      kver: ${{ needs.build-base.outputs.kver }}
