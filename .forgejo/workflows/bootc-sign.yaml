@@ -1,0 +1,59 @@
+on:
+  workflow_call:
+    inputs:
+      image:
+        description: "Image name"
+        required: true
+        type: string
+      context:
+        description: "Context path"
+        required: true
+        type: string
+      variant:
+        description: "Variant getting published"
+        required: false
+        default: ""
+        type: string
+
+env:
+  SERVER_URL: ${{ forgejo.server_url }}
+  REGISTRY: ${{ vars.REGISTRY }}
+  OWNER: ${{ forgejo.repository_owner }}
+  BUILDAH_ISOLATION: chroot
+  BOT_USER: ${{ vars.BOT_USER }}
+  BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+  IMAGE_NAME: ${{ inputs.image }}
+  CONTEXT: ${{ inputs.context }}
+  TARGET: base
+  UPDATE_AUTHFILE: ./update-auth.json
+  VAR: ${{ inputs.variant }}
+
+jobs:
+  sign:
+    name: Sign ${{ inputs.image }} ${{ inputs.variant }}
+    needs: push
+    runs-on: runner
+    container:
+      image: ${{ vars.CI_IMAGE }}
+      credentials:
+        username: ${{ vars.BOT_USER }}
+        password: ${{ secrets.BOT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cosign Login
+        run: >
+          cosign login "$REGISTRY"
+          --username "$BOT_USER" --password "$BOT_TOKEN"
+      - name: Sign image
+        run: >
+          cosign sign --yes
+          --key env://COSIGN_PRIVATE_KEY
+          "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}@${{needs.push.outputs.digest}}";
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+      - name: Verify image
+        run: >
+          cosign verify
+          --key cosign/cosign.pub
+          "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}@${{needs.push.outputs.digest}}";

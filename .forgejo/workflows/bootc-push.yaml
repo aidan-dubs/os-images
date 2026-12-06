@@ -1,0 +1,67 @@
+on:
+  workflow_call:
+    inputs:
+      image:
+        description: "Image name"
+        required: true
+        type: string
+      context:
+        description: "Context path"
+        required: true
+        type: string
+      variant:
+        description: "Variant getting published"
+        required: false
+        default: ""
+        type: string
+
+env:
+  SERVER_URL: ${{ forgejo.server_url }}
+  REGISTRY: ${{ vars.REGISTRY }}
+  OWNER: ${{ forgejo.repository_owner }}
+  BUILDAH_ISOLATION: chroot
+  BOT_USER: ${{ vars.BOT_USER }}
+  BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+  IMAGE_NAME: ${{ inputs.image }}
+  CONTEXT: ${{ inputs.context }}
+  TARGET: base
+  UPDATE_AUTHFILE: ./update-auth.json
+  VAR: ${{ inputs.variant }}
+
+jobs:
+  push:
+    name: Push ${{ inputs.image }} ${{ inputs.variant }}
+    needs: rechunk
+    runs-on: runner
+    container:
+      image: ${{ vars.CI_IMAGE }}
+      credentials:
+        username: ${{ vars.BOT_USER }}
+        password: ${{ secrets.BOT_TOKEN }}
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Registry Login
+        run: >
+          buildah login "$REGISTRY"
+          --username "$BOT_USER" --password "$BOT_TOKEN"
+      - name: Push image
+        id: push
+        run: |
+          buildah push --digestfile ./digest${VAR:+-$VAR} \
+              --compression-level 1 \
+              --compression-format zstd:chunked \
+              "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}:latest" \
+              "docker://$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}:latest"
+          printf "digest=%s\n" "$(cat ./digest${VAR:+-$VAR})" >> $FORGEJO_OUTPUT
+      - name: Give base ${{ inputs.image }} multiple tags
+        run: |
+          DIGEST="${{ steps.push.outputs.digest }}"
+          REPO="$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}"
+          VERSION=${{ needs.rechunk.outputs.image_ver }}
+          STAMP=$(date -u +%Y%m%d-%H%M%S)
+          skopeo copy --preserve-digests \
+          "docker://$REPO@$DIGEST" "docker://$REPO:$VERSION"
+          skopeo copy --preserve-digests \
+          "docker://$REPO@$DIGEST" "docker://$REPO:$STAMP"
