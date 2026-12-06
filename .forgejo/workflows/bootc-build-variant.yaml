@@ -36,7 +36,8 @@ jobs:
   build-variant:
     name: Build ${{inputs.image}}-${{inputs.variant}}
     runs-on: runner
-    concurrency: image-build
+    concurrency:
+      group: image-build
     container:
       image: ${{ vars.CI_IMAGE }}
       credentials:

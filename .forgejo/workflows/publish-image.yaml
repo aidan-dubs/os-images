@@ -32,7 +32,8 @@ jobs:
   rechunk:
     name: Rechunk ${{ inputs.image }} ${{ inputs.variant }}
     runs-on: runner
-    concurrency: image-rechunk
+    concurrency:
+      group: image-rechunk
     container:
       image: ${{ vars.CI_IMAGE }}
       credentials:

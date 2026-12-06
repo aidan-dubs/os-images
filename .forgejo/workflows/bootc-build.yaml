@@ -53,7 +53,8 @@ jobs:
           --username "$BOT_USER" --password "$BOT_TOKEN"
   build-base:
     runs-on: runner
-    concurrency: image-build
+    concurrency:
+      group: image-build
     container:
       image: ${{ vars.CI_IMAGE }}
       credentials:
