@@ -14,6 +14,8 @@ on:
         required: false
         default: ""
         type: string
+    outputs:
+      image_ver: ${{ jobs.rechunk.outputs.image_ver }}
 
 env:
   SERVER_URL: ${{ forgejo.server_url }}
@@ -24,7 +26,6 @@ env:
   BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
   IMAGE_NAME: ${{ inputs.image }}
   CONTEXT: ${{ inputs.context }}
-  TARGET: base
   UPDATE_AUTHFILE: ./update-auth.json
   VAR: ${{ inputs.variant }}
 

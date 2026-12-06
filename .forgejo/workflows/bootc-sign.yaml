@@ -9,6 +9,10 @@ on:
         description: "Context path"
         required: true
         type: string
+      digest:
+        description: "Image digest"
+        required: true
+        type: string
       variant:
         description: "Variant getting published"
         required: false
@@ -48,7 +52,7 @@ jobs:
         run: >
           cosign sign --yes
           --key env://COSIGN_PRIVATE_KEY
-          "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}@${{needs.push.outputs.digest}}";
+          "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}@${{inputs.digest}}";
         env:
           COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
           COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
@@ -56,4 +60,4 @@ jobs:
         run: >
           cosign verify
           --key cosign/cosign.pub
-          "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}@${{needs.push.outputs.digest}}";
+          "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}@${{inputs.digest}}";

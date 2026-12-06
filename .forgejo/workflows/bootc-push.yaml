@@ -9,11 +9,17 @@ on:
         description: "Context path"
         required: true
         type: string
+      image_ver:
+        description: "Image Version"
+        required: true
+        type: string
       variant:
         description: "Variant getting published"
         required: false
         default: ""
         type: string
+    outputs:
+      digest: ${{ jobs.push.outputs.digest }}
 
 env:
   SERVER_URL: ${{ forgejo.server_url }}
@@ -59,7 +65,7 @@ jobs:
         run: |
           DIGEST="${{ steps.push.outputs.digest }}"
           REPO="$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}"
-          VERSION=${{ needs.rechunk.outputs.image_ver }}
+          VERSION=${{ inputs.image_ver }}
           STAMP=$(date -u +%Y%m%d-%H%M%S)
           skopeo copy --preserve-digests \
           "docker://$REPO@$DIGEST" "docker://$REPO:$VERSION"

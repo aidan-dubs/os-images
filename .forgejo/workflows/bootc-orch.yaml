@@ -1,0 +1,98 @@
+on:
+  workflow_call:
+    inputs:
+      image:
+        description: "Image name"
+        required: true
+        type: string
+      context:
+        description: "Context path"
+        required: true
+        type: string
+      variants:
+        description: "Variants to build (single quoated json arr)"
+        required: false
+        default: ""
+        type: string
+
+env:
+  SERVER_URL: ${{ forgejo.server_url }}
+  REGISTRY: ${{ vars.REGISTRY }}
+  OWNER: ${{ forgejo.repository_owner }}
+  BUILDAH_ISOLATION: chroot
+  BOT_USER: ${{ vars.BOT_USER }}
+  BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+  IMAGE_NAME: ${{ inputs.image }}
+  CONTEXT: ${{ inputs.context }}
+  TARGET: base
+  UPDATE_AUTHFILE: ./update-auth.json
+
+jobs:
+  pre-validate:
+    runs-on: runner
+    container:
+      image: ${{ vars.CI_IMAGE }}
+      credentials:
+        username: ${{ vars.BOT_USER }}
+        password: ${{ secrets.BOT_TOKEN }}
+    env:
+      VARIANTS_JSON: ${{ inputs.variants }}
+    steps:
+      - name: Validate variants json
+        run: >
+          printf '%s' "$VARIANTS_JSON" | jq -e '
+          type == "array" and all(type == "string" and length > 0)
+          '
+      - name: Registry Login
+        run: >
+          buildah login "$REGISTRY"
+          --username "$BOT_USER" --password "$BOT_TOKEN"
+      - name: Cosign Login
+        run: >
+          cosign login "$REGISTRY"
+          --username "$BOT_USER" --password "$BOT_TOKEN"
+  build-base:
+    uses: ./.forgejo/workflows/bootc-build.yaml
+    secrets: inherit
+    with:
+      image: ${{ inputs.image }}
+      context: ${{ inputs.context }}
+
+  rechunk-base:
+    needs: build-base
+    uses: ./.forgejo/workflows/bootc-rechunk.yaml
+    secrets: inherit
+    with:
+      image: ${{ inputs.image }}
+      context: ${{ inputs.context }}
+
+  push-base:
+    needs: rechunk-base
+    uses: ./.forgejo/workflows/bootc-push.yaml
+    secrets: inherit
+    with:
+      image: ${{ inputs.image }}
+      context: ${{ inputs.context }}
+      image_ver: ${{ needs.rechunk-base.outputs.image_ver }}
+
+  sign-base:
+    needs: push-base
+    uses: ./.forgejo/workflows/bootc-sign.yaml
+    secrets: inherit
+    with:
+      image: ${{ inputs.image }}
+      context: ${{ inputs.context }}
+      digest: ${{ needs.push-base.outputs.digest }}
+
+  build-variants:
+    needs: build-base
+    strategy:
+      matrix:
+        variant: ${{ fromJSON(inputs.variants) }}
+    uses: ./.forgejo/workflows/bootc-build-orch.yaml
+    secrets: inherit
+    with:
+      image: ${{ inputs.image }}
+      context: ${{ inputs.context }}
+      variant: ${{ matrix.variant }}
+      kver: ${{ needs.build-base.outputs.kver }}
