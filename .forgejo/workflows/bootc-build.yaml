@@ -42,10 +42,6 @@ jobs:
       - run: >
           cosign login "$REGISTRY"
           --username "$BOT_USER" --password "$BOT_TOKEN"
-      - run: >
-          yq '.. | select(kind == "seq") | (path | join("_") | upcase) + "=" + (join(" "))'
-          ./${CONTEXT}/config.yaml > ./${CONTEXT}/argfile.conf
-      - run: cat ./${CONTEXT}/argfile.conf
       - run: |
           printf '{}\n' > "$UPDATE_AUTHFILE"
           printf '%s' "$UPDATE_TOKEN" | buildah login \
@@ -63,7 +59,6 @@ jobs:
           --build-arg "REGISTRY=$REGISTRY"
           --build-arg "UNTAGGED_IMAGE=$REGISTRY/$OWNER/$IMAGE_NAME"
           --secret=id=ostree-auth,src="$UPDATE_AUTHFILE"
-          --build-arg-file ./${CONTEXT}/argfile.conf
           --target $TARGET -t "$REGISTRY/$OWNER/$IMAGE_NAME:unchunked"
           -f Containerfile ./${CONTEXT}/
       - run: |

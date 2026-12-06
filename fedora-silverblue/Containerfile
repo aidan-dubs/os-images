@@ -7,7 +7,6 @@ COPY topgrade.toml /etc/topgrade.toml
 COPY topgrade-user.toml /etc/skel/.config/topgrade.toml
 COPY --from=common --chmod=0644 tmpfiles.d/opt-fix.conf /usr/lib/tmpfiles.d/opt-fix.conf
 
-
 RUN --mount=type=cache,dst=/var/cache/ \
     --mount=type=cache,dst=/var/cache/libdnf5 \
     --mount=type=cache,dst=/var/log \
@@ -57,16 +56,13 @@ RUN desktop-file-edit --set-key=NoDisplay --set-value=true /usr/share/applicatio
 #     --mount=type=cache,dst=/var/log \
 #     dnf5 group install $GROUPS
 
-
 RUN --mount=type=bind,from=common,source=scripts/gnome-extensions.sh,destination=/build/gnome-extensions.sh,relabel=shared \
     --mount=type=bind,source=config.yaml,destination=/build/config.yaml \
     bash /build/gnome-extensions.sh /build/config.yaml
 
-
 COPY --from=common --chmod=0755 luks/enroll-tpm2.sh /usr/libexec/enroll-tpm2.sh
 COPY --from=common luks/enroll-tpm2.service /usr/lib/systemd/system/enroll-tpm2.service
 COPY --from=common systemd/selinux-etc-relabel.service /usr/lib/systemd/system/selinux-etc-relabel.service
-
 
 RUN --mount=type=bind,from=common,source=scripts/flatpak.sh,destination=/build/flatpak.sh,relabel=shared \
     --mount=type=bind,from=common,source=flatpak-manager/flatpak-manager.sh,destination=/build/flatpak-manager.sh,relabel=shared \
