@@ -63,7 +63,8 @@ jobs:
             -f Containerfile ./${CONTEXT}/
       - name: Bootc lint
         run: >
-            buildah run
+            podman run
+            --rm
             $REGISTRY/$OWNER/$IMAGE_NAME:unchunked
             bootc container lint --no-truncate
 
