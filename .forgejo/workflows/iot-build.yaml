@@ -21,4 +21,4 @@ jobs:
     with:
       image: iot
       context: fedora-iot
-      variants: nvidia nvidia-legacy
+      variants: '["nvidia", "nvidia-legacy"]'
