@@ -9,9 +9,11 @@ on:
         description: "Context path"
         required: true
         type: string
-    outputs:
-      kver:
-        value: ${{jobs.build-base.outputs.kver}}
+      variants:
+        description: "Variants to build (single quoated json arr)"
+        required: false
+        default: ""
+        type: string
 
 env:
   SERVER_URL: ${{ forgejo.server_url }}
@@ -25,12 +27,33 @@ env:
   TARGET: base
   UPDATE_AUTHFILE: ./update-auth.json
 
-concurrency:
-  group: image-build
-
 jobs:
+  pre-validate:
+    runs-on: runner
+    container:
+      image: ${{ vars.CI_IMAGE }}
+      credentials:
+        username: ${{ vars.BOT_USER }}
+        password: ${{ secrets.BOT_TOKEN }}
+    env:
+      VARIANTS_JSON: ${{ inputs.variants }}
+    steps:
+      - name: Validate variants json
+        run: >
+          printf '%s' "$VARIANTS_JSON" | jq -e '
+          type == "array" and all(type == "string" and length > 0)
+          '
+      - name: Registry Login
+        run: >
+          buildah login "$REGISTRY"
+          --username "$BOT_USER" --password "$BOT_TOKEN"
+      - name: Cosign Login
+        run: >
+          cosign login "$REGISTRY"
+          --username "$BOT_USER" --password "$BOT_TOKEN"
   build-base:
     runs-on: runner
+    concurrency: image-build
     container:
       image: ${{ vars.CI_IMAGE }}
       credentials:
@@ -68,3 +91,24 @@ jobs:
           '{{index .OCIv1.Config.Labels "ostree.linux"}}'
           "$REGISTRY/$OWNER/$IMAGE_NAME:unchunked")
           >> $FORGEJO_OUTPUT
+
+  publish-base:
+    needs: build-base
+    uses: ./.forgejo/workflows/publish-image.yaml
+    secrets: inherit
+    with:
+      image: ${{ inputs.image }}
+      context: ${{ inputs.context }}
+
+  build-variants:
+    needs: build-base
+    strategy:
+      matrix:
+        variant: ${{ fromJSON(inputs.variants) }}
+    uses: ./.forgejo/workflows/bootc-build-variant.yaml
+    secrets: inherit
+    with:
+      image: ${{ inputs.image }}
+      context: ${{ inputs.context }}
+      variant: ${{ matrix.variant }}
+      kver: ${{ needs.build-base.outputs.kver }}

@@ -36,8 +36,7 @@ jobs:
   build-variant:
     name: Build ${{inputs.image}}-${{inputs.variant}}
     runs-on: runner
-    concurrency:
-      group: image-build
+    concurrency: image-build
     container:
       image: ${{ vars.CI_IMAGE }}
       credentials:
@@ -60,3 +59,12 @@ jobs:
             --build-arg "KVER=${{ inputs.kver }}" \
             --target "$VAR" -t "$REGISTRY/$OWNER/$IMAGE_NAME-$VAR:unchunked" \
             -f Containerfile ./${CONTEXT}/
+
+  publish-variant:
+    needs: build-variant
+    uses: ./.forgejo/workflows/publish-image.yaml
+    secrets: inherit
+    with:
+      image: ${{ inputs.image }}
+      context: ${{ inputs.context }}
+      variant: ${{ inputs.variant }}

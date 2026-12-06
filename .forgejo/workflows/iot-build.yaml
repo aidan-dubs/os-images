@@ -6,9 +6,8 @@ on:
     branches:
       - main
     paths:
+      - ".forgejo/ci-buildah/**"
       - ".forgejo/scripts/**"
-      - ".forgejo/workflows/bootc-build-fast.yaml"
-      - ".forgejo/workflows/bootc-build.yaml"
       - ".forgejo/workflows/iot-build.yaml"
       - "common/scripts/dnf.sh"
       - "cosign/**"
@@ -16,7 +15,7 @@ on:
 enable-email-notifications: true
 jobs:
   build:
-    uses: ./.forgejo/workflows/bootc-orch.yaml
+    uses: ./.forgejo/workflows/bootc-build.yaml
     secrets: inherit
     with:
       image: iot
