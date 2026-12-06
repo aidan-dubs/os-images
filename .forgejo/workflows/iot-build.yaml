@@ -13,9 +13,7 @@ on:
       - ".forgejo/ci-buildah/**"
       # - ".forgejo/scripts/**"
       # - ".forgejo/workflows/iot-build.yaml"
-concurrency:
-  group: iot-images
-  cancel-in-progress: false
+enable-email-notifications: true
 jobs:
   build:
     uses: ./.forgejo/workflows/bootc-build.yaml
