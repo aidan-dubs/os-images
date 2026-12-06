@@ -34,6 +34,8 @@ local({
 })
 EOF
 
+RUN find /usr -maxdepth 4 -iname "*morewaita*"
+
 ADD https://github.com/dpejoh/Adwaita-colors/archive/refs/heads/main.tar.gz /tmp/adwaita-colors-main.tar.gz
 
 RUN set -eux; \
