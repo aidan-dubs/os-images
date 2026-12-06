@@ -16,7 +16,7 @@ on:
 enable-email-notifications: true
 jobs:
   build:
-    uses: ./.forgejo/workflows/bootc-build.yaml
+    uses: ./.forgejo/workflows/bootc-orch.yaml
     secrets: inherit
     with:
       image: iot
