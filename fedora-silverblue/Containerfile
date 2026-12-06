@@ -176,14 +176,14 @@ RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
 RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
     --mount=type=tmpfs,dst=/var/log \
     dnf5 install $DNF_ARGS /tmp/rpms/ublue-os/ublue-os-nvidia*.rpm && \
-    NVIDIA_VER=$(rpm -qp --qf '%{VERSION}-%{RELEASE}' /tmp/rpms/kmods/kmod-nvidia*.rpm | sed 's/\.fc[0-9]*$//') && \
+    NVIDIA_VER=$(rpm -qp --qf '%{VERSION}' /tmp/rpms/kmods/kmod-nvidia*.rpm | sed 's/\.fc[0-9]*$//') && \
     dnf5 install $DNF_ARGS \
         --enablerepo=fedora-nvidia \
         /tmp/rpms/kmods/kmod-nvidia*.rpm \
-        "nvidia-driver-${NVIDIA_VER}" \
-        "nvidia-driver-cuda-${NVIDIA_VER}" \
-        "nvidia-driver-cuda-libs-${NVIDIA_VER}" \
-        "nvidia-driver-libs-${NVIDIA_VER}.i686" \
+        "nvidia-driver-${NVIDIA_VER}-*" \
+        "nvidia-driver-cuda-${NVIDIA_VER}-*" \
+        "nvidia-driver-cuda-libs-${NVIDIA_VER}-*" \
+        "nvidia-driver-libs-${NVIDIA_VER}-*.i686" \
         libva-nvidia-driver \
         libva-utils \
         vdpauinfo \
