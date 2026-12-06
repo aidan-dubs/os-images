@@ -1,0 +1,9 @@
+[Unit]
+Before=anaconda.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /usr/libexec/create-interactive-defaults
+
+[Install]
+WantedBy=anaconda.target

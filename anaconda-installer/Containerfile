@@ -26,14 +26,18 @@ RUN dnf clean all
 
 RUN mkdir -p /boot/efi && cp -ra /usr/lib/efi/*/*/EFI /boot/efi
 
-COPY conf.d /etc/anaconda/conf.d
+COPY profile.d /etc/anaconda/profile.d
 
 RUN --mount=type=secret,id=ostree-auth,target=/tmp/ostree-auth.json \
     install -D -m 0600 /tmp/ostree-auth.json /etc/ostree/auth.json
 
 COPY bootc/iso.yaml /usr/lib/image-builder/bootc/iso.yaml
 
-COPY kickstarts /usr/share/anaconda/kickstarts
+COPY scripts/create-interactive-defaults.sh /usr/libexec/create-interactive-defaults
+COPY systemd/anaconda-interactive-defaults.service /usr/lib/systemd/system/anaconda-interactive-defaults.service
+RUN mkdir -p /etc/systemd/system/anaconda.target.wants && \
+    ln -s /usr/lib/systemd/system/anaconda-interactive-defaults.service \
+    /etc/systemd/system/anaconda.target.wants/anaconda-interactive-defaults.service
 
 RUN echo "install:x:0:0:root:/root:/usr/libexec/anaconda/run-anaconda" >> /etc/passwd && \
     echo "install::14438:0:99999:7:::" >> /etc/shadow && \
