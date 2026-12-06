@@ -91,23 +91,19 @@ jobs:
       - name: Push image
         id: push
         run: |
-          buildah push --digestfile ./digest${VAR:+-$VAR} \
+          REPO="$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}"
+          VERSION="${{ needs.rechunk.outputs.image_ver }}"
+          STAMP="$(date -u +%Y%m%d-%H%M%S)"
+
+          for TAG in latest "$VERSION" "$STAMP"; do
+            buildah push --digestfile ./digest \
               --compression-level 1 \
               --compression-format zstd:chunked \
-              "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}:latest" \
-              "docker://$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}:latest"
-          printf "digest=%s\n" "$(cat ./digest${VAR:+-$VAR})" >> $FORGEJO_OUTPUT
-      - name: Give base ${{ inputs.image }} multiple tags
-        run: |
-          DIGEST="${{ steps.push.outputs.digest }}"
-          REPO="$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}"
-          VERSION=${{ needs.rechunk.outputs.image_ver }}
-          STAMP=$(date -u +%Y%m%d-%H%M%S)
-          skopeo copy --preserve-digests \
-          "docker://$REPO@$DIGEST" "docker://$REPO:$VERSION"
-          skopeo copy --preserve-digests \
-          "docker://$REPO@$DIGEST" "docker://$REPO:$STAMP"
+              "$REPO:latest" \
+              "docker://$REPO:$TAG"
+          done
 
+          printf "digest=%s\n" "$(cat ./digest)" >> "$FORGEJO_OUTPUT"
   sign:
     name: Sign ${{ inputs.image }} ${{ inputs.variant }}
     needs: push

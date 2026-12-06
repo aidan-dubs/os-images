@@ -30,6 +30,7 @@ env:
 jobs:
   pre-validate:
     runs-on: runner
+    name: Pre-validate
     container:
       image: ${{ vars.CI_IMAGE }}
       credentials:
@@ -53,6 +54,7 @@ jobs:
           --username "$BOT_USER" --password "$BOT_TOKEN"
   build-base:
     runs-on: runner
+    name: Call build ${{ inputs.image }}
     container:
       image: ${{ vars.CI_IMAGE }}
       credentials:
@@ -95,6 +97,7 @@ jobs:
 
   publish-base:
     needs: build-base
+    name: Publish ${{ inputs.image }}
     uses: ./.forgejo/workflows/publish-image.yaml
     secrets: inherit
     with:
@@ -103,6 +106,7 @@ jobs:
 
   build-variants:
     needs: build-base
+    name: Call build ${{ inputs.image }}
     strategy:
       matrix:
         variant: ${{ fromJSON(inputs.variants) }}

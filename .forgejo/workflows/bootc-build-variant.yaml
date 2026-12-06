@@ -45,7 +45,7 @@ jobs:
         - cache-${{ inputs.image }}:/var/lib/containers
     steps:
       - uses: actions/checkout@v7
-      - name: Build image
+      - name: Build variant image
         run: |
           buildah build --layers \
             --pull=missing \
@@ -63,6 +63,7 @@ jobs:
 
   publish-variant:
     needs: build-variant
+    name: Publish ${{ inputs.image }}-${{inputs.variant}}
     uses: ./.forgejo/workflows/publish-image.yaml
     secrets: inherit
     with:
