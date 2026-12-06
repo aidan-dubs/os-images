@@ -106,7 +106,8 @@ jobs:
                   --label ostree.bootable=true \
                   --label "org.opencontainers.image.version=$VERSION" \
                   -t "$REPO:latest" \
-                  https://github.com/coreos/chunkah/releases/download/v0.7.1/Containerfile.splitter
+                  -f .forgejo/chunkah/Containerfile.splitter \
+                  .
 
               buildah push --digestfile ./digest${VAR:+-$VAR} \
                   --compression-level 1 \
