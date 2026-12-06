@@ -6,13 +6,14 @@ on:
     branches:
       - main
     paths:
-      - "fedora-silverblue/**"
-      - "cosign/**"
       - ".forgejo/ci-buildah/**"
       - ".forgejo/scripts/**"
-      - ".forgejo/workflows/silverblue-build.yaml"
-      - ".forgejo/workflows/bootc-build.yaml"
       - ".forgejo/workflows/bootc-build-fast.yaml"
+      - ".forgejo/workflows/bootc-build.yaml"
+      - ".forgejo/workflows/silverblue-build.yaml"
+      - "common/scripts/**"
+      - "cosign/**"
+      - "fedora-silverblue/**"
 enable-email-notifications: true
 jobs:
   build:
