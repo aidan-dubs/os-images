@@ -117,6 +117,7 @@ jobs:
     strategy:
       matrix:
         variant: ${{ fromJSON(inputs.variants) }}
+        max-parallel: 1
     name: Variant ${{ inputs.image }}-${{ matrix.variant }}
     uses: ./.forgejo/workflows/bootc-build-variant.yaml
     secrets: inherit
