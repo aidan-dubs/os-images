@@ -1,6 +1,6 @@
 on:
+  workflow_dispath:
   push:
-    workflow_dispath:
     branches:
       - main
     paths:
