@@ -230,7 +230,7 @@ RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
         nvidia-driver \
         nvidia-driver-cuda \
         nvidia-driver-cuda-libs \
-        nvidia-driver-libs- \
+        nvidia-driver-libs \
         libva-nvidia-driver \
         libva-utils \
         vdpauinfo \
