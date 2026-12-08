@@ -58,6 +58,17 @@ dnf5 "${DNF_ARGS[@]}" config-manager addrepo \
     --set=gpgcheck=1 \
     --set=gpgkey=https://dl.google.com/linux/linux_signing_key.pub
 
+dnf5 "${DNF_ARGS[@]}" config-manager addrepo \
+    --id=smallstep \
+    --save-filename=smallstep \
+    --set=name="Smallstep" \
+    --set=baseurl=https://packages.smallstep.com/stable/fedora/ \
+    --set=enabled=1 \
+    --set=gpgcheck=1 \
+    --set=repo_gpgcheck=0 \
+    --set=gpgkey=https://packages.smallstep.com/keys/smallstep-0x889B19391F774443.gpg
+
+
 dnf5 config-manager "${DNF_ARGS[@]}" setopt fedora-cisco-openh264.enabled=1
 
 for copr in "${DNF_COPRS[@]}"; do

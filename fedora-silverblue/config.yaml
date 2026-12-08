@@ -60,6 +60,7 @@ dnf:
     - fastfetch
     - bat
     - tldr
+    - step-cli
     # Desktop Integrations
     - adw-gtk3-theme
     - nautilus-python-devel
