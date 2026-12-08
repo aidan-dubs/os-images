@@ -191,8 +191,8 @@ EOF
 RUN --mount=type=bind,from=common,source=scripts/,destination=/build,relabel=shared \
     bash /build/initramfs.sh
 
-# FROM ghcr.io/ublue-os/akmods-nvidia-open:main-45-${KVER} as ublue-kmods
-FROM ghcr.io/ublue-os/akmods-nvidia-open:main-45-7.3.4-300.fc45.x86_64 as ublue-kmods
+FROM ghcr.io/ublue-os/akmods-nvidia-open:main-45-${KVER} as ublue-kmods
+# FROM ghcr.io/ublue-os/akmods-nvidia-open:main-45-7.3.4-300.fc45.x86_64 as ublue-kmods
 FROM base AS nvidia-ublue
 
 ARG KVER
@@ -205,39 +205,56 @@ RUN dnf5 config-manager $DNF_ARGS setopt \
 
 COPY --from=ublue-kmods /rpms /tmp/rpms
 
-RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
-    --mount=type=tmpfs,dst=/var/log \
-    set -euo pipefail && \
-    TARGET_KVER="7.3.4-300.fc45" && \
-    CURRENT_KVER=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core | head -n1) && \
-    if [ "$CURRENT_KVER" != "$TARGET_KVER" ]; then \
-        dnf5 remove $DNF_ARGS --no-autoremove \
-            kernel kernel-core kernel-modules kernel-modules-core kernel-modules-extra && \
-        dnf5 install $DNF_ARGS --refresh --enablerepo=updates-archive \
-            "kernel-${TARGET_KVER}" \
-            "kernel-core-${TARGET_KVER}" \
-            "kernel-modules-${TARGET_KVER}" \
-            "kernel-modules-core-${TARGET_KVER}" \
-            "kernel-modules-extra-${TARGET_KVER}"; \
-    fi
+# RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
+#     --mount=type=tmpfs,dst=/var/log \
+#     set -euo pipefail && \
+#     TARGET_KVER="7.3.4-300.fc45" && \
+#     CURRENT_KVER=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core | head -n1) && \
+#     if [ "$CURRENT_KVER" != "$TARGET_KVER" ]; then \
+#         dnf5 remove $DNF_ARGS --no-autoremove \
+#             kernel kernel-core kernel-modules kernel-modules-core kernel-modules-extra && \
+#         dnf5 install $DNF_ARGS --refresh --enablerepo=updates-archive \
+#             "kernel-${TARGET_KVER}" \
+#             "kernel-core-${TARGET_KVER}" \
+#             "kernel-modules-${TARGET_KVER}" \
+#             "kernel-modules-core-${TARGET_KVER}" \
+#             "kernel-modules-extra-${TARGET_KVER}"; \
+#     fi
 
 RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
     --mount=type=tmpfs,dst=/var/log \
     dnf5 install $DNF_ARGS /tmp/rpms/ublue-os/ublue-os-nvidia*.rpm && \
-    NVIDIA_VER=$(rpm -qp --qf '%{VERSION}' /tmp/rpms/kmods/kmod-nvidia*.rpm | sed 's/\.fc[0-9]*$//') && \
     dnf5 install $DNF_ARGS \
         --enablerepo=fedora-nvidia \
         /tmp/rpms/kmods/kmod-nvidia*.rpm \
-        "nvidia-driver-${NVIDIA_VER}-*" \
-        "nvidia-driver-cuda-${NVIDIA_VER}-*" \
-        "nvidia-driver-cuda-libs-${NVIDIA_VER}-*" \
-        "nvidia-driver-libs-${NVIDIA_VER}-*.i686" \
+        nvidia-driver \
+        nvidia-driver-cuda \
+        nvidia-driver-cuda-libs \
+        nvidia-driver-libs- \
         libva-nvidia-driver \
         libva-utils \
         vdpauinfo \
         nvtop \
         vulkan-loader && \
     rm -rf /tmp/rpms
+
+# RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
+#     --mount=type=tmpfs,dst=/var/log \
+#     dnf5 install $DNF_ARGS /tmp/rpms/ublue-os/ublue-os-nvidia*.rpm && \
+#     NVIDIA_VER=$(rpm -qp --qf '%{VERSION}' /tmp/rpms/kmods/kmod-nvidia*.rpm | sed 's/\.fc[0-9]*$//') && \
+#     dnf5 install $DNF_ARGS \
+#         --enablerepo=fedora-nvidia \
+#         /tmp/rpms/kmods/kmod-nvidia*.rpm \
+#         "nvidia-driver-${NVIDIA_VER}-*" \
+#         "nvidia-driver-cuda-${NVIDIA_VER}-*" \
+#         "nvidia-driver-cuda-libs-${NVIDIA_VER}-*" \
+#         "nvidia-driver-libs-${NVIDIA_VER}-*.i686" \
+#         libva-nvidia-driver \
+#         libva-utils \
+#         vdpauinfo \
+#         nvtop \
+#         vulkan-loader && \
+#     rm -rf /tmp/rpms
 
 RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
     --mount=type=tmpfs,dst=/var/log \
