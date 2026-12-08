@@ -184,6 +184,7 @@ flatpaks:
   - com.github.iwalton3.jellyfin-mpv-shim
   - com.spotify.Client
   - com.todoist.Todoist
+  - io.github.arijanj.Mimic
   - io.github.diegopvlk.Cine
   - io.github.fabrialberio.pinapp
   - io.github.finefindus.Hieroglyphic

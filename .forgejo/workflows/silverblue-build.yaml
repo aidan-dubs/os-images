@@ -16,6 +16,9 @@ on:
       - "common/scripts/**"
       - "cosign/**"
       - "fedora-silverblue/**"
+concurrency:
+  cancel-in-progress: false
+  group: image-building
 enable-email-notifications: true
 jobs:
   build:

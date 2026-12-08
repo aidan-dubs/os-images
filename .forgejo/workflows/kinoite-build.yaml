@@ -13,8 +13,8 @@ on:
       # - ".forgejo/workflows/kinoite-build.yaml"
       # - ".forgejo/workflows/bootc-build.yaml"
 concurrency:
-  group: kinoite-images
   cancel-in-progress: false
+  group: image-building
 jobs:
   build:
     uses: ./.forgejo/workflows/bootc-build.yaml
