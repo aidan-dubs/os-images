@@ -104,6 +104,10 @@ jobs:
           done
 
           printf "digest=%s\n" "$(cat ./digest)" >> "$FORGEJO_OUTPUT"
+      - name: Cleanup
+        run: |
+          buildah rmi -f "$REPO:latest" || true
+          buildah prune
   sign:
     name: Sign ${{ inputs.image }} ${{ inputs.variant }}
     needs: push
