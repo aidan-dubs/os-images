@@ -238,6 +238,9 @@ RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
         vulkan-loader && \
     rm -rf /tmp/rpms
 
+RUN depmod -a "${KVER}" && \
+    ls /lib/modules/${KVER}/extra/nvidia/nvidia.ko*
+
 # RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
 #     --mount=type=tmpfs,dst=/var/log \
 #     dnf5 install $DNF_ARGS /tmp/rpms/ublue-os/ublue-os-nvidia*.rpm && \
@@ -274,3 +277,6 @@ kargs = ["lockdown=integrity", "iommu.passthrough=0", "intel_iommu=on", "sysctl.
 EOF
 
 ADD https://github.com/ublue-os/akmods/raw/main/certs/public_key.der /etc/pki/akmods/certs/akmods-ublue.der
+
+RUN --mount=type=bind,from=common,source=scripts/,destination=/build,relabel=shared \
+    bash /build/initramfs.sh
