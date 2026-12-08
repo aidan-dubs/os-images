@@ -50,6 +50,7 @@ dnf:
     - rclone
     - vim-enhanced
     - vim-default-editor
+    - glibc-langpack-en
     # Containers
     - podman
     - podman-compose
