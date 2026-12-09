@@ -28,5 +28,4 @@ jobs:
     with:
       image: silverblue
       context: fedora-silverblue
-      variants: '["nvidia", "nvidia-ublue"]'
       variants: ${{ forgejo.event_name == 'schedule' && '["nvidia", "nvidia-ublue"]' || '["nvidia-ublue"]' }}
