@@ -8,6 +8,7 @@ RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
     --mount=type=bind,source=config.yaml,destination=/build/config.yaml \
     bash /build/dnf.sh /build/config.yaml
 
+COPY --from=common tmpfiles.d/gssproxy.conf /etc/tmpfiles.d/gssproxy.conf
 
 RUN systemctl enable \
         cockpit.socket \
