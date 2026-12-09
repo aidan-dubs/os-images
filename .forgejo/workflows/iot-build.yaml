@@ -1,8 +1,8 @@
 run-name: IoT Workflow
 on:
   workflow_dispatch:
-  # schedule:
-  #   - cron: "0 5 * * *"
+  schedule:
+    - cron: "0 7 * * *"
   push:
     branches:
       - main
@@ -25,4 +25,5 @@ jobs:
     with:
       image: iot
       context: fedora-iot
-      variants: '["nvidia", "nvidia-legacy"]'
+      # I only use nvidia-legacy atm so prioritize that on push
+      variants: ${{ forgejo.event_name == 'schedule' && '["nvidia", "nvidia-legacy"]' || '["nvidia-legacy"]' }}
