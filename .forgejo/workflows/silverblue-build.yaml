@@ -3,7 +3,7 @@ run-name: Silverblue Workflow
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 5 * * *"
+    - cron: "0 7 * * *"
   push:
     branches:
       - main
@@ -29,3 +29,4 @@ jobs:
       image: silverblue
       context: fedora-silverblue
       variants: '["nvidia", "nvidia-ublue"]'
+      variants: ${{ forgejo.event_name == 'schedule' && '["nvidia", "nvidia-ublue"]' || '["nvidia-ublue"]' }}
