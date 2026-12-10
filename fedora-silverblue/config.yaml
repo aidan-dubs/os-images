@@ -1,4 +1,4 @@
----
+--
 dnf:
   remove:
     - "gnome-shell-extension-*"
@@ -190,23 +190,27 @@ flatpaks:
   - io.github.fabrialberio.pinapp
   - io.github.finefindus.Hieroglyphic
   - io.github.kolunmi.Bazaar
-  - io.gitlab.liferooter.TextPieces
+  - io.github.realmazharhussain.GdmSettings
   - it.mijorus.gearlever
+  - it.mijorus.whisper
   - md.obsidian.Obsidian
   - net.ankiweb.Anki
   - net.donnybeelo.Convey
   - net.nokyan.Resources
   - org.blender.Blender
+  - org.fedoraproject.MediaWriter
   - org.freecad.FreeCAD
   - org.gimp.GIMP
   - org.gnome.Calendar
   - org.gnome.Characters
   - org.gnome.Decibels
+  - org.gnome.Firmware
   - org.gnome.Fractal
   - org.gnome.Loupe
   - org.gnome.Papers
   - org.gnome.Showtime
   - org.gnome.Weather
+  - org.gnome.baobab
   - org.gnome.clocks
   - org.gtk.Gtk3theme.adw-gtk3
   - org.gtk.Gtk3theme.adw-gtk3-dark
