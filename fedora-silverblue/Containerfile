@@ -135,6 +135,7 @@ run cat /etc/containers/registries.d/forgejo.yaml
 
 # RUN systemctl enable bootc-fetch-apply-updates.timer
 
+RUN rm -rf /usr/local && ln -s ../var/usrlocal /usr/local
 
 COPY --from=common --chmod=0644 kargs.d/10-plymouth.toml /usr/lib/bootc/kargs.d/10-plymouth.toml
 
