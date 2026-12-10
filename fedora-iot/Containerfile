@@ -9,12 +9,14 @@ RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
     bash /build/dnf.sh /build/config.yaml
 
 COPY --from=common tmpfiles.d/gssproxy.conf /etc/tmpfiles.d/gssproxy.conf
+COPY --from=common tmpfiles.d/kdump.conf /etc/tmpfiles.d/kdump.conf
 
 RUN systemctl enable \
         cockpit.socket \
         libvirtd.socket \
         pmcd.service \
         pmlogger.service \
+        kdump.service \
         smartd.service
 
 COPY --from=cosign cosign.pub /etc/pki/containers/forgejo.pub
