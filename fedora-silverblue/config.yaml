@@ -155,6 +155,8 @@ dnf:
     - code
     - torbrowser-launcher
     - google-chrome-stable
+    - obs-studio
+    - obs-studio-plugin-droidcam
     - zstd
     - libzstd
     # - tailscale
