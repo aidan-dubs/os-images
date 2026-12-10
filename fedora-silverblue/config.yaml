@@ -201,6 +201,7 @@ flatpaks:
   - org.fedoraproject.MediaWriter
   - org.freecad.FreeCAD
   - org.gimp.GIMP
+  - org.gnome.Calculator
   - org.gnome.Calendar
   - org.gnome.Characters
   - org.gnome.Decibels
