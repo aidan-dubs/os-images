@@ -44,6 +44,7 @@ dnf:
     - rclone
     - vim-enhanced
     - vim-default-editor
+    - tree
     # Containers
     - podman
     - podman-compose

@@ -51,6 +51,7 @@ dnf:
     - vim-enhanced
     - vim-default-editor
     - glibc-langpack-en
+    - tree
     # Containers
     - podman
     - podman-compose
