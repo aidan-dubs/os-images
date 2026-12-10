@@ -180,7 +180,7 @@ gnome:
     - nightthemeswitcher@romainvigier.fr
     - pip-on-top@rafostar.github.com
     - places-menu@gnome-shell-extensions.gcampax.github.com
-    - tilingshell@ferrarodomenico.com
+    - tiling-assistant@leleat-on-github
     - clipboard-indicator@tudmotu.com
 flatpaks:
   - app.drey.Warp
