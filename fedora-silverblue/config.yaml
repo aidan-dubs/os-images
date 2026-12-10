@@ -1,4 +1,4 @@
---
+---
 dnf:
   remove:
     - "gnome-shell-extension-*"
