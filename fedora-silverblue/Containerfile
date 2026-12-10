@@ -269,11 +269,10 @@ RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
         libnvidia-container-tools \
         libnvidia-container1
 
-
-RUN wget https://modules-cdn.eac-prod.on.epicgames.com/service/linux_x64/easyanticheat_eos_setup && \
-        chmod +x ./easyanticheat_eos_setup && \
-        HOME=/tmp ./easyanticheat_eos_setup --uid=1000 --immutable=0 install standalone && \
-        rm ./easyanticheat_eos_setup && rm -rf /tmp/*
+# RUN wget https://modules-cdn.eac-prod.on.epicgames.com/service/linux_x64/easyanticheat_eos_setup && \
+#         chmod +x ./easyanticheat_eos_setup && \
+#         HOME=/tmp ./easyanticheat_eos_setup --uid=1000 --immutable=0 install standalone && \
+#         rm ./easyanticheat_eos_setup && rm -rf /tmp/*
 
 RUN install -Dm644 /dev/stdin /usr/lib/bootc/kargs.d/00-nvidia.toml <<'EOF'
 kargs = ["rd.driver.blacklist=nouveau", "modprobe.blacklist=nouveau", "nvidia-drm.modeset=1" , "nvidia-drm.fbdev=1"]
