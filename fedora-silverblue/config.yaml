@@ -168,15 +168,18 @@ dnf:
   netbird-ui: true
 gnome:
   extensions:
-    - pip-on-top@rafostar.github.com
-    - blur-my-shell@aunetx
-    - caffeine@patapon.info
-    - nightthemeswitcher@romainvigier.fr
-    - display-brightness-ddcutil@themightydeity.github.com
-    - legacyschemeautoswitcher@joshimukul29.gmail.com
     - AlphabeticalAppGrid@stuarthayhurst
     - BetterTrayIcons@nexaknight.com
     - auto-adwaita-colors@celiopy
+    - blur-my-shell@aunetx
+    - caffeine@patapon.info
+    - display-brightness-ddcutil@themightydeity.github.com
+    - legacyschemeautoswitcher@joshimukul29.gmail.com
+    - nightthemeswitcher@romainvigier.fr
+    - pip-on-top@rafostar.github.com
+    - places-menu@gnome-shell-extensions.gcampax.github.com
+    - tilingshell@ferrarodomenico.com
+    - clipboard-indicator@tudmotu.com
 flatpaks:
   - app.drey.Warp
   - com.belmoussaoui.Authenticator
