@@ -8,3 +8,6 @@ hide-system-indicator=true
 show-all-slider=true
 show-sliders-in-submenu=true
 show-display-name=false
+
+[org.gnome.shell.extensions.pip-on-top]
+stick=true
