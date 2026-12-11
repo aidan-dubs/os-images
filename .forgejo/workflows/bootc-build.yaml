@@ -73,7 +73,7 @@ jobs:
       - name: Prune
         run: |
           buildah prune
-          podman image prune -f --all
+          podman image prune -f --build-cache --external --all
       - name: Post prune check
         run: |
           df -h /var/lib/containers
