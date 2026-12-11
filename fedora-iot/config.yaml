@@ -7,23 +7,9 @@ dnf:
     - rpm-ostree
   coprs:
     - lilay/topgrade
-    # - pbuchan-rh/cockpit-bootc
   copr_packages:
     - topgrade
-    # - cockpit-bootc
   base:
-    # Server specific things
-    - cockpit
-    - cockpit-files
-    - cockpit-kdump
-    - cockpit-machines
-    - cockpit-networkmanager
-    - cockpit-podman
-    - cockpit-selinux
-    - cockpit-sosreport
-    - cockpit-storaged
-    - cockpit-system
-    - pcp
     # Hardware and performance monitoring
     - smartmontools
     - nvme-cli
