@@ -52,9 +52,8 @@ EOF
 
 RUN cat /etc/containers/registries.d/forgejo.yaml
 
-RUN install -Dm644 /dev/stdin /usr/lib/bootc/kargs.d/00-crashkernel.toml <<'EOF'
-kargs = ["crashkernel=512M"]
-EOF
+COPY --chmod=0644 --from=common kargs.d/00-crashkernel.toml /usr/lib/bootc/kargs.d/00-crashkernel.toml
+COPY --chmod=0644 --from=common kargs.d/serial.toml /usr/lib/bootc/kargs.d/serial.toml
 
 # RUN systemctl enable bootc-fetch-apply-updates.timer
 
