@@ -72,16 +72,12 @@ jobs:
           podman images --all --format "table {{.Repository}}:{{.Tag}}\t{{.ID}}\t{{.Size}}\t{{.CreatedSince}}"
       - name: Prune
         run: |
-          buildah prune
-          podman image prune -f --build-cache --external --all
+          podman image prune -f --build-cache --external --all --filter "until=12h"
       - name: Post prune check
         run: |
           df -h /var/lib/containers
           podman system df
           podman images --all --format "table {{.Repository}}:{{.Tag}}\t{{.ID}}\t{{.Size}}\t{{.CreatedSince}}"
-      - name: Fail for analysis (Temp)
-        run: |
-          exit 1
   build-base:
     needs: [pre-build, pre-validate]
     runs-on: runner
