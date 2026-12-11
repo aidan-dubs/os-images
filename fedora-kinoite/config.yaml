@@ -4,12 +4,18 @@ dnf:
     - fedora-bookmarks
     - fedora-flathub-remote
     - fedora-third-party.noarch
-    - fedora-workstation-backgrounds
     - toolbox
+    - nano
+    - nano-default-editor
+    - rpm-ostree
   coprs:
     - lilay/topgrade
+    - iucar/rstudio
+    - lihaohong/forgejo-cli
   copr_packages:
     - topgrade
+    - rstudio-desktop
+    - forgejo-cli
   base:
     # Basic CLI Tools
     - vim
@@ -21,6 +27,7 @@ dnf:
     - fastfetch
     - screen
     - xz
+    - chezmoi
     - rsync
     - rclone
     - vim-enhanced
@@ -35,34 +42,54 @@ dnf:
     - fuse-libs
     # Extra Tools
     - zsh
+    - neovim
     - ripgrep
     - fd-find
-    - zoxide
-    - eza
+    - fastfetch
     - bat
     - tldr
-    # Desktop Integrations
+    - step-cli
+    - karton
+    - ddcutil
+    - speech-dispatcher-utils
+    - speech-dispatcher
+    - xdg-terminal-exec
     - iio-sensor-proxy
+    # Automatic timezone and timezone database
+    - geoclue2
+    - tzdata
     - waypipe
+    - deskflow
+    - syncthing
+    - steam
     - gamescope
     - mangohud
-    # BTRfs
+    - discord
+    - argyllcms
+    - colord
+    # # BTRfs
     - btrfs-progs
     - btrfsmaintenance
     - snapper
-    # Networking and Infrastructure tools
+    # # Networking and Infrastructure tools
     - wireshark
     - tcpdump
     - bind9-next-utils
     - socat
     - libvirt
     - qemu
+    - ansible-core
+    - kubernetes-client
+    - helm
     - sqlite
-    # Git Tools
+    # # Git Tools
     - git
     - git-lfs
+    - gh
+    - glab
     - jq
-    # Build and developer toops
+    - yq
+    # # Build and developer toops
     - gcc
     - gcc-c++
     - make
@@ -93,18 +120,52 @@ dnf:
     - rustup
     - nodejs
     - nodejs-npm
+    - php-cli
+    - composer
+    - ruby
+    - ruby-devel
+    - rubygem-bundler
+    # Scientific and numerical tools
+    - octave
+    - R-devel
+    - libuv-devel
+    # Installed from additional repos
     - code
-    - discord
-    - steam
+    - torbrowser-launcher
+    - google-chrome-stable
+    - obs-studio
+    - obs-studio-plugin-droidcam
+    - zstd
+    - libzstd
+    # - tailscale
+    - tree
+  latex:
+    - texlive-scheme-basic
+    - pandoc
+  from_url:
+    - https://storage.googleapis.com/minikube/releases/latest/minikube-latest.x86_64.rpm
+  multimedia: true
+  netbird: true
+  netbird-ui: true
 flatpaks:
   - com.bitwarden.desktop
+  - com.github.iwalton3.jellyfin-mpv-shim
   - com.spotify.Client
   - com.todoist.Todoist
   - md.obsidian.Obsidian
+  - net.ankiweb.Anki
   - org.blender.Blender
+  - org.fedoraproject.MediaWriter
   - org.freecad.FreeCAD
   - org.gimp.GIMP
   - org.inkscape.Inkscape
+  - org.kde.ark
+  - org.kde.gwenview
+  - org.kde.kate
+  - org.kde.kcalc
+  - org.kde.kclock
   - org.kde.krita
+  - org.kde.okular
   - org.prismlauncher.PrismLauncher
   - org.signal.Signal
+  - us.zoom.Zoom

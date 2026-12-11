@@ -1,24 +1,31 @@
+---
+run-name: Silverblue Workflow
 on:
   workflow_dispatch:
-  # schedule:
-  #   - cron: "0 5 * * *"
+  schedule:
+    - cron: "0 7 * * *"
   push:
     branches:
       - main
     paths:
-      - "fedora-kinoite/**"
-      - "cosign/**"
       - ".forgejo/ci-buildah/**"
       - ".forgejo/scripts/**"
-      # - ".forgejo/workflows/kinoite-build.yaml"
-      # - ".forgejo/workflows/bootc-build.yaml"
+      - ".forgejo/workflows/bootc-build-fast.yaml"
+      - ".forgejo/workflows/bootc-build.yaml"
+      - ".forgejo/workflows/kinoite-build.yaml"
+      - "common/scripts/**"
+      - "cosign/**"
+      - "fedora-kinoite/**"
 concurrency:
   cancel-in-progress: false
   group: image-building
+enable-email-notifications: true
 jobs:
   build:
+    name: Build Kinoite
     uses: ./.forgejo/workflows/bootc-build.yaml
     secrets: inherit
     with:
       image: kinoite
       context: fedora-kinoite
+      variants: ${{ forgejo.event_name == 'schedule' && '["nvidia", "nvidia-ublue"]' || '["nvidia-ublue"]' }}

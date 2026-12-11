@@ -1,97 +1,60 @@
+ARG KVER
 FROM quay.io/fedora/fedora-kinoite:45 as base
-
-ARG DNF_ARGS="--assumeyes --setopt=keepcache=1 --setopt=max_parallel_downloads=20"
-
-
 
 RUN echo -e "max_parallel_downloads=20" >> /etc/dnf/dnf.conf
 
-RUN mkdir -p /etc/flatpak/remotes.d && \
-    curl --retry 3 -Lo /etc/flatpak/remotes.d/flathub.flatpakrepo https://dl.flathub.org/repo/flathub.flatpakrepo
-
-RUN systemctl disable flatpak-add-fedora-repos.service && \
-    rm -f /usr/lib/systemd/system/flatpak-add-fedora-repos.service
-
-ARG DNF_REMOVE 
-
-RUN --mount=type=cache,dst=/var/cache/ \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    dnf5 remove $DNF_ARGS $DNF_REMOVE
-
-RUN --mount=type=cache,dst=/var/cache \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    dnf5 install $DNF_ARGS https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm
-
-RUN --mount=type=cache,dst=/var/cache \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    rpm --import https://packages.microsoft.com/keys/microsoft.asc && echo -e "[code]\nname=Visual Studio Code\nbaseurl=https://packages.microsoft.com/yumrepos/vscode\nenabled=1\nautorefresh=1\ntype=rpm-md\ngpgcheck=1\ngpgkey=https://packages.microsoft.com/keys/microsoft.asc" | sudo tee /etc/yum.repos.d/vscode.repo > /dev/null
-
-RUN --mount=type=cache,dst=/var/cache/ \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    dnf5 $DNF_ARGS config-manager addrepo --from-repofile=https://pkgs.tailscale.com/stable/fedora/tailscale.repo
-
-RUN --mount=type=cache,dst=/var/cache/ \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    dnf5 install $DNF_ARGS rpmfusion-\*-appstream-data
-
-RUN --mount=type=cache,dst=/var/cache/ \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    dnf5 config-manager $DNF_ARGS setopt fedora-cisco-openh264.enabled=1
-
-ARG DNF_COPRS
-
-RUN --mount=type=cache,dst=/var/cache/ \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    for copr in $DNF_COPRS; do \
-        dnf5 $DNF_ARGS copr enable "$copr"; \
-    done
-
-ARG DNF_COPR_PACKAGES DNF_BASE 
-
-RUN --mount=type=cache,dst=/var/cache/ \
-    --mount=type=cache,dst=/var/cache/libdnf5 \
-    --mount=type=cache,dst=/var/log \
-    mkdir -p /var/opt /usr/lib/opt && \
-    dnf5 $DNF_ARGS install --allowerasing $DNF_BASE $DNF_COPR_PACKAGES && \
-    for dir in /var/opt/*/; do \
-        [ -d "$dir" ] || continue; \
-        name=$(basename "$dir"); \
-        mv "$dir" "/usr/lib/opt/$name"; \
-    done
-
+COPY topgrade-user.toml /etc/skel/.config/topgrade.toml
+COPY topgrade.toml /etc/topgrade.toml
 COPY --from=common --chmod=0644 tmpfiles.d/opt-fix.conf /usr/lib/tmpfiles.d/opt-fix.conf
 
+RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
+    --mount=type=tmpfs,dst=/var/log \
+    --mount=type=bind,from=common,source=scripts/dnf.sh,destination=/build/dnf.sh,relabel=shared \
+    --mount=type=bind,source=config.yaml,destination=/build/config.yaml \
+    bash /build/dnf.sh /build/config.yaml
 
-RUN desktop-file-edit --set-key=NoDisplay --set-value=true /usr/share/applications/htop.desktop
+RUN cat <<'EOF' >> /usr/lib64/R/etc/Rprofile.site
+local({
+    user_library <- file.path(
+        tools::R_user_dir("library", "data"),
+        paste0(R.version$major, ".", strsplit(R.version$minor, ".", fixed = TRUE)[[1]][1])
+    )
+    if (!dir.exists(user_library) &&
+        !dir.create(user_library, recursive = TRUE, showWarnings = FALSE)) {
+        stop("Unable to create user R library at ", user_library)
+    }
+    .libPaths(c(user_library, .libPaths()))
+})
+EOF
+
+RUN desktop-file-edit --set-key=NoDisplay --set-value=true /usr/share/applications/java-25-openjdk-jconsole.desktop
+RUN desktop-file-edit --set-key=NoDisplay --set-value=true /usr/share/applications/java-latest-openjdk-jconsole.desktop
+
+COPY --from=common --chmod=0755 luks/enroll-tpm2.sh /usr/libexec/enroll-tpm2.sh
+COPY --from=common luks/enroll-tpm2.service /usr/lib/systemd/system/enroll-tpm2.service
+
+RUN --mount=type=bind,from=common,source=scripts/flatpak.sh,destination=/build/flatpak.sh,relabel=shared \
+    --mount=type=bind,from=common,source=flatpak-manager/flatpak-manager.sh,destination=/build/flatpak-manager.sh,relabel=shared \
+    --mount=type=bind,from=common,source=flatpak-manager/flatpak-manager.service,destination=/build/flatpak-manager.service,relabel=shared \
+    --mount=type=bind,source=config.yaml,destination=/build/config.yaml \
+    bash /build/flatpak.sh /build/config.yaml
+RUN systemctl enable enroll-tpm2.service
+RUN systemctl enable selinux-etc-relabel.service
+RUN sed -i 's/#Storage=auto/Storage=persistent/' /usr/lib/systemd/journald.conf
 
 
-# ARG DNF_FROM_URL
-# RUN --mount=type=cache,dst=/var/cache/ \
-#     --mount=type=cache,dst=/var/cache/libdnf5 \
-#     --mount=type=cache,dst=/var/log \
-#     dnf5 install $DNF_ARGS \
-#         --setopt=tsflags=nodocs \
-#          $DNF_FROM_URL
-
-COPY --from=common --chmod=0755 flatpak-manager/flatpak-manager.sh /usr/libexec/flatpak-manager.sh
-
-COPY --from=common flatpak-manager/flatpak-manager.service /usr/lib/systemd/system/flatpak-manager.service
+ADD --chown=root:root --chmod=0644 \
+    https://raw.githubusercontent.com/bitwarden/clients/main/apps/desktop/resources/com.bitwarden.desktop.policy \
+    /usr/share/polkit-1/actions/com.bitwarden.Bitwarden.policy
 
 
-ARG FLATPAKS
+COPY --from=common --chmod=0644 firefox/policies.json /etc/firefox/policies/policies.json
+COPY --from=common --chmod=0644 vscode-policy.json /etc/vscode/policy.json
+COPY --from=common --chmod=0644 systemd/resolved.conf /usr/lib/systemd/resolved.conf
+COPY --from=common --chmod=0644 syncthing/override.conf /usr/lib/systemd/user/syncthing.service.d/override.conf
+COPY --from=common --chmod=0440 sudoers.d/pwfeedback /etc/sudoers.d/pwfeedback
 
-RUN mkdir -p /usr/share/flatpak-manager \
-    && printf '%s\n' $FLATPAKS > /usr/share/flatpak-manager/flatpaks.txt
-
-
-RUN systemctl enable flatpak-manager.service
+RUN systemctl --global enable syncthing.service
 
 COPY --from=cosign cosign.pub /etc/pki/containers/forgejo.pub
 
@@ -127,8 +90,156 @@ EOF
 
 run cat /etc/containers/registries.d/forgejo.yaml
 
-RUN sed -i 's/^#\?AutomaticUpdatePolicy=.*/AutomaticUpdatePolicy=stage/' /etc/rpm-ostreed.conf
-RUN systemctl enable rpm-ostreed-automatic.timer
+# RUN systemctl enable bootc-fetch-apply-updates.timer
 
+RUN rm -rf /usr/local && ln -s ../var/usrlocal /usr/local
 
-RUN bootc container lint
+COPY --from=common --chmod=0644 kargs.d/10-plymouth.toml /usr/lib/bootc/kargs.d/10-plymouth.toml
+
+RUN --mount=type=bind,from=common,source=scripts/,destination=/build,relabel=shared \
+    bash /build/initramfs.sh
+
+FROM base AS nvidia
+
+ARG KVER
+
+ARG DNF_ARGS="--assumeyes --setopt=keepcache=1 --setopt=max_parallel_downloads=20"
+
+COPY --from=cosign MOK.der /etc/pki/akmods/certs/public_key.der
+RUN --mount=type=secret,id=mok-priv,target=/etc/pki/akmods/private/private_key.priv,mode=0444 \
+    dnf5 install $DNF_ARGS --setopt=tsflags=noscripts akmod-nvidia "kernel-devel-${KVER}" && \
+    akmods --force --kernels "${KVER}" --kmod nvidia && \
+    depmod -a "${KVER}"
+
+RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
+    --mount=type=tmpfs,dst=/var/log \
+    dnf5 install $DNF_ARGS \
+        xorg-x11-drv-nvidia \
+        xorg-x11-drv-nvidia-cuda \
+        xorg-x11-drv-nvidia-cuda-libs \
+        xorg-x11-drv-nvidia-libs \
+        xorg-x11-drv-nvidia-power \
+        nvidia-persistenced \
+        nv-codec-headers \
+        libva-nvidia-driver \
+        libva-utils \
+        vdpauinfo \
+        nvtop \
+        vulkan-loader
+
+RUN --mount=type=cache,dst=/var/cache/ \
+    --mount=type=cache,dst=/var/cache/libdnf5 \
+    --mount=type=cache,dst=/var/log \
+    dnf5 config-manager addrepo $DNF_ARGS \
+    --from-repofile=https://nvidia.github.io/libnvidia-container/stable/rpm/nvidia-container-toolkit.repo
+
+RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
+    --mount=type=tmpfs,dst=/var/log \
+    dnf5 install $DNF_ARGS \
+        --enablerepo=nvidia-container-toolkit \
+        nvidia-container-toolkit \
+        nvidia-container-toolkit-base \
+        libnvidia-container-tools \
+        libnvidia-container1
+
+RUN install -Dm644 /dev/stdin /usr/lib/bootc/kargs.d/00-nvidia.toml <<'EOF'
+kargs = ["rd.driver.blacklist=nouveau", "modprobe.blacklist=nouveau", "nvidia-drm.modeset=1" , "nvidia-drm.fbdev=1"]
+EOF
+
+RUN --mount=type=bind,from=common,source=scripts/,destination=/build,relabel=shared \
+    bash /build/initramfs.sh
+
+FROM ghcr.io/ublue-os/akmods-nvidia-open:main-45-${KVER} as ublue-kmods
+# FROM ghcr.io/ublue-os/akmods-nvidia-open:main-45-7.3.4-300.fc45.x86_64 as ublue-kmods
+FROM base AS nvidia-ublue
+
+ARG KVER
+
+ARG DNF_ARGS="--assumeyes --setopt=keepcache=1 --setopt=max_parallel_downloads=20"
+
+RUN dnf5 config-manager $DNF_ARGS setopt \
+    rpmfusion-nonfree.excludepkgs="*nvidia*" \
+    rpmfusion-nonfree-updates.excludepkgs="*nvidia*"
+
+COPY --from=ublue-kmods /rpms /tmp/rpms
+
+# RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
+#     --mount=type=tmpfs,dst=/var/log \
+#     set -euo pipefail && \
+#     TARGET_KVER="7.3.4-300.fc45" && \
+#     CURRENT_KVER=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core | head -n1) && \
+#     if [ "$CURRENT_KVER" != "$TARGET_KVER" ]; then \
+#         dnf5 remove $DNF_ARGS --no-autoremove \
+#             kernel kernel-core kernel-modules kernel-modules-core kernel-modules-extra && \
+#         dnf5 install $DNF_ARGS --refresh --enablerepo=updates-archive \
+#             "kernel-${TARGET_KVER}" \
+#             "kernel-core-${TARGET_KVER}" \
+#             "kernel-modules-${TARGET_KVER}" \
+#             "kernel-modules-core-${TARGET_KVER}" \
+#             "kernel-modules-extra-${TARGET_KVER}"; \
+#     fi
+
+RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
+    --mount=type=tmpfs,dst=/var/log \
+    dnf5 install $DNF_ARGS /tmp/rpms/ublue-os/ublue-os-nvidia*.rpm && \
+    dnf5 install $DNF_ARGS \
+        --enablerepo=fedora-nvidia \
+        /tmp/rpms/kmods/kmod-nvidia*.rpm \
+        nvidia-driver \
+        nvidia-driver-cuda \
+        nvidia-driver-cuda-libs \
+        nvidia-driver-libs \
+        libva-nvidia-driver \
+        libva-utils \
+        vdpauinfo \
+        nvtop \
+        vulkan-loader && \
+    rm -rf /tmp/rpms
+
+RUN depmod -a "${KVER}" && \
+    ls /lib/modules/${KVER}/extra/nvidia/nvidia.ko*
+
+# RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
+#     --mount=type=tmpfs,dst=/var/log \
+#     dnf5 install $DNF_ARGS /tmp/rpms/ublue-os/ublue-os-nvidia*.rpm && \
+#     NVIDIA_VER=$(rpm -qp --qf '%{VERSION}' /tmp/rpms/kmods/kmod-nvidia*.rpm | sed 's/\.fc[0-9]*$//') && \
+#     dnf5 install $DNF_ARGS \
+#         --enablerepo=fedora-nvidia \
+#         /tmp/rpms/kmods/kmod-nvidia*.rpm \
+#         "nvidia-driver-${NVIDIA_VER}-*" \
+#         "nvidia-driver-cuda-${NVIDIA_VER}-*" \
+#         "nvidia-driver-cuda-libs-${NVIDIA_VER}-*" \
+#         "nvidia-driver-libs-${NVIDIA_VER}-*.i686" \
+#         libva-nvidia-driver \
+#         libva-utils \
+#         vdpauinfo \
+#         nvtop \
+#         vulkan-loader && \
+#     rm -rf /tmp/rpms
+
+RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
+    --mount=type=tmpfs,dst=/var/log \
+    dnf5 install $DNF_ARGS \
+        --enablerepo=nvidia-container-toolkit \
+        nvidia-container-toolkit \
+        nvidia-container-toolkit-base \
+        libnvidia-container-tools \
+        libnvidia-container1
+
+# RUN wget https://modules-cdn.eac-prod.on.epicgames.com/service/linux_x64/easyanticheat_eos_setup && \
+#         chmod +x ./easyanticheat_eos_setup && \
+#         HOME=/tmp ./easyanticheat_eos_setup --uid=1000 --immutable=0 install standalone && \
+#         rm ./easyanticheat_eos_setup && rm -rf /tmp/*
+
+RUN install -Dm644 /dev/stdin /usr/lib/bootc/kargs.d/00-nvidia.toml <<'EOF'
+kargs = ["rd.driver.blacklist=nouveau", "modprobe.blacklist=nouveau", "nvidia-drm.modeset=1" , "nvidia-drm.fbdev=1"]
+EOF
+# Epic EAC
+RUN install -Dm644 /dev/stdin /usr/lib/bootc/kargs.d/00-eac.toml <<'EOF'
+kargs = ["lockdown=integrity", "iommu.passthrough=0", "intel_iommu=on", "sysctl.kernel.kexec_load_disabled=1"]
+EOF
+
+ADD https://github.com/ublue-os/akmods/raw/main/certs/public_key.der /etc/pki/akmods/certs/akmods-ublue.der
+
+RUN --mount=type=bind,from=common,source=scripts/,destination=/build,relabel=shared \
+    bash /build/initramfs.sh

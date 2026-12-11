@@ -1,0 +1,48 @@
+[misc]
+no_self_update = true
+only = [
+    "bun",
+    "bun_packages",
+    "cargo",
+    "chezmoi",
+    "composer",
+    "conda",
+    "containers",
+    "custom_commands",
+    "deno",
+    "distrobox",
+    "firmware",
+    "flatpak",
+    "gearlever",
+    "gem",
+    "git_repos",
+    "go",
+    "julia",
+    "juliaup",
+    "mise",
+    "node",
+    "pip3",
+    "pipx",
+    "pnpm",
+    "poetry",
+    "pyenv",
+    "ruby_gems",
+    "rustup",
+    "system",
+    "tldr",
+    "typst",
+    "vscode"
+]
+
+[linux]
+rpm_ostree = true
+
+[flatpak]
+use_sudo = true
+
+[distrobox]
+use_root = false
+
+[containers]
+runtime = "podman"
+use_sudo = false
