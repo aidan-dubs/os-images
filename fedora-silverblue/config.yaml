@@ -44,7 +44,6 @@ dnf:
     - rclone
     - vim-enhanced
     - vim-default-editor
-    - tree
     # Containers
     - podman
     - podman-compose
@@ -90,11 +89,11 @@ dnf:
     - discord
     - argyllcms
     - colord
-    # # BTRfs
+    # BTRfs
     - btrfs-progs
     - btrfsmaintenance
     - snapper
-    # # Networking and Infrastructure tools
+    # Networking and Infrastructure tools
     - wireshark
     - tcpdump
     - bind9-next-utils
@@ -105,14 +104,19 @@ dnf:
     - kubernetes-client
     - helm
     - sqlite
-    # # Git Tools
+    # Git Tools
     - git
     - git-lfs
     - gh
     - glab
     - jq
     - yq
-    # # Build and developer toops
+    - git-credential-libsecret
+    - git-subtree
+    - git-absorb
+    - git-tools
+    - git-filter-repo
+    # Build and developer toops
     - gcc
     - gcc-c++
     - make
@@ -160,7 +164,7 @@ dnf:
     - obs-studio-plugin-droidcam
     - zstd
     - libzstd
-    # - tailscale
+    - tree
   latex:
     - texlive-scheme-basic
     - pandoc
