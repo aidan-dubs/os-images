@@ -139,9 +139,6 @@ RUN rm -rf /usr/local && ln -s ../var/usrlocal /usr/local
 
 COPY --from=common --chmod=0644 kargs.d/10-plymouth.toml /usr/lib/bootc/kargs.d/10-plymouth.toml
 
-RUN --mount=type=bind,from=common,source=scripts/,destination=/build,relabel=shared \
-    bash /build/initramfs.sh
-
 FROM base AS nvidia
 
 ARG KVER
@@ -191,6 +188,11 @@ EOF
 
 RUN --mount=type=bind,from=common,source=scripts/,destination=/build,relabel=shared \
     bash /build/initramfs.sh
+
+RUN setfattr -n user.component -v "variant-nvidia" \
+        /usr/lib/bootc/kargs.d/00-*.toml \
+        /etc/pki/akmods/certs/* \
+        /usr/lib/modules/${KVER}/modules.*
 
 FROM ghcr.io/ublue-os/akmods-nvidia-open:main-45-${KVER} as ublue-kmods
 # FROM ghcr.io/ublue-os/akmods-nvidia-open:main-45-7.3.4-300.fc45.x86_64 as ublue-kmods
@@ -286,3 +288,8 @@ ADD https://github.com/ublue-os/akmods/raw/main/certs/public_key.der /etc/pki/ak
 
 RUN --mount=type=bind,from=common,source=scripts/,destination=/build,relabel=shared \
     bash /build/initramfs.sh
+
+RUN setfattr -n user.component -v "variant-nvidia" \
+        /usr/lib/bootc/kargs.d/00-*.toml \
+        /etc/pki/akmods/certs/* \
+        /usr/lib/modules/${KVER}/modules.*

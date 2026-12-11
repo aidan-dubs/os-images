@@ -61,7 +61,7 @@ jobs:
             --from "$REPO:unchunked" \
             --unsetlabel ostree.commit \
             --unsetlabel ostree.final-diffid \
-            --build-arg "CHUNKAH_ARGS=--prune /sysroot/ --prune /run/" \
+            --build-arg "CHUNKAH_ARGS=--prune /sysroot/ --prune /run/ --max-layers 128" \
             --label containers.bootc=1 \
             --label ostree.bootable=true \
             --label "org.opencontainers.image.version=$VERSION" \

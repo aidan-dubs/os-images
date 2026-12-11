@@ -10,4 +10,6 @@ dracut --no-hostonly \
     --add "ostree plymouth" \
     --force "/usr/lib/modules/$KVER/initramfs.img"
 
+setfattr -n user.component -v "initramfs" "/usr/lib/modules/$KVER/initramfs.img"
+
 lsinitrd "/usr/lib/modules/$KVER/initramfs.img"
