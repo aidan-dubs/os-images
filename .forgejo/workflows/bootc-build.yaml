@@ -72,7 +72,7 @@ jobs:
           podman images --all --format "table {{.Repository}}:{{.Tag}}\t{{.ID}}\t{{.Size}}\t{{.CreatedSince}}"
       - name: Prune
         run: |
-          podman image prune -f --build-cache --external --all --filter "until=12h"
+          podman image prune -f --build-cache --external --all --filter "until=26h"
       - name: Post prune check
         run: |
           df -h /var/lib/containers

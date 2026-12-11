@@ -112,7 +112,7 @@ jobs:
             buildah rmi -f "$REPO:unchunked" || true
           fi
           buildah prune
-          podman image prune -f --filter "until=24h"
+          podman image prune -f --filter "until=26h"
   sign:
     name: Sign ${{ inputs.image }} ${{ inputs.variant }}
     needs: push
