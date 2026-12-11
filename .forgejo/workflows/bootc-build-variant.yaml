@@ -65,7 +65,7 @@ jobs:
         run: >
             podman run
             --rm
-            $REGISTRY/$OWNER/$IMAGE_NAME:unchunked
+            $REGISTRY/$OWNER/$IMAGE_NAME-$VAR:unchunked
             bootc container lint --no-truncate
 
   publish-variant:

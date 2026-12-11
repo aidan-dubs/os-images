@@ -70,9 +70,10 @@ jobs:
           df -h /var/lib/containers
           podman system df
           podman images --all --format "table {{.Repository}}:{{.Tag}}\t{{.ID}}\t{{.Size}}\t{{.CreatedSince}}"
-      - name: Fail for analysis
+      - name: Prune
         run: |
-          exit 1
+          buildah prune
+          podman image prune -f --filter "until=24h"
   build-base:
     needs: volume-check
     runs-on: runner

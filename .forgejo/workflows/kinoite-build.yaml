@@ -1,5 +1,5 @@
 ---
-run-name: Silverblue Workflow
+run-name: Kinoite Workflow
 on:
   workflow_dispatch:
   schedule:
