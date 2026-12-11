@@ -6,6 +6,8 @@ RUN echo -e "max_parallel_downloads=20" >> /etc/dnf/dnf.conf
 COPY topgrade-user.toml /etc/skel/.config/topgrade.toml
 COPY topgrade.toml /etc/topgrade.toml
 COPY --from=common --chmod=0644 tmpfiles.d/opt-fix.conf /usr/lib/tmpfiles.d/opt-fix.conf
+COPY --from=common tmpfiles.d/logrotate.conf /usr/lib/tmpfiles.d/logrotate.conf
+COPY --from=common tmpfiles.d/libvirt.conf /usr/lib/tmpfiles.d/libvirt.conf
 
 RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
     --mount=type=tmpfs,dst=/var/log \
