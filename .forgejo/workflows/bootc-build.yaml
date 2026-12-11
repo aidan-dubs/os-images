@@ -73,7 +73,7 @@ jobs:
       - name: Prune
         run: |
           buildah prune
-          podman image prune -f --filter "until=8h"
+          podman image prune -f
       - name: Post prune check
         run: |
           df -h /var/lib/containers
