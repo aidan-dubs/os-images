@@ -71,6 +71,7 @@ dnf:
     - libvirt
     - qemu
     - ansible-core
+    - opentofu
     - kubernetes-client
     - helm
     - sqlite
