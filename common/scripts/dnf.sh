@@ -101,15 +101,19 @@ if yq -e '.dnf.latex' $CONFIG_FILE &>/dev/null ; then
 fi
 
 if yq -e '.dnf.netbird' $CONFIG_FILE &>/dev/null ; then
+    mkdir -p /run/systemd/system
     SYSTEMD_OFFLINE=1 dnf5 install "${DNF_ARGS[@]}" \
         netbird network-manager-netbird
+    rm -rf /run/systemd/system
     rpm -q netbird network-manager-netbird
 
 fi
 
 if yq -e '.dnf.netbird-ui' $CONFIG_FILE &>/dev/null ; then
+    mkdir -p /run/systemd/system
     SYSTEMD_OFFLINE=1 dnf5 install "${DNF_ARGS[@]}" \
         netbird-ui
+    rm -rf /run/systemd/system
     rpm -q netbird-ui
 fi
 
