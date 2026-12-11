@@ -52,7 +52,29 @@ jobs:
         run: >
           cosign login "$REGISTRY"
           --username "$BOT_USER" --password "$BOT_TOKEN"
+  volume-check:
+    runs-on: runner
+    name: Build ${{ inputs.image }}
+    container:
+      image: ${{ vars.CI_IMAGE }}
+      credentials:
+        username: ${{ vars.BOT_USER }}
+        password: ${{ secrets.BOT_TOKEN }}
+      volumes:
+        - cache-${{ inputs.image }}:/var/lib/containers
+    outputs:
+      kver: ${{ steps.get-kver.outputs.kver }}
+    steps:
+      - name: Record current volume contents
+        run: |
+          df -h /var/lib/containers
+          podman system df
+          podman images --all --format "table {{.Repository}}:{{.Tag}}\t{{.ID}}\t{{.Size}}\t{{.CreatedSince}}"
+      - name: Fail for analysis
+        run: |
+          exit 1
   build-base:
+    needs: volume-check
     runs-on: runner
     name: Build ${{ inputs.image }}
     container:

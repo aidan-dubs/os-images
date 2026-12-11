@@ -106,8 +106,13 @@ jobs:
           printf "digest=%s\n" "$(cat ./digest)" >> "$FORGEJO_OUTPUT"
       - name: Cleanup
         run: |
+          REPO="$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}"
           buildah rmi -f "$REPO:latest" || true
+          if [ -n "$VAR" ]; then
+            buildah rmi -f "$REPO:unchunked" || true
+          fi
           buildah prune
+          podman image prune -f --filter "until=24h"
   sign:
     name: Sign ${{ inputs.image }} ${{ inputs.variant }}
     needs: push
