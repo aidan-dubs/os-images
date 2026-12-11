@@ -39,7 +39,7 @@ RUN --mount=type=bind,from=common,source=scripts/flatpak.sh,destination=/build/f
     --mount=type=bind,source=config.yaml,destination=/build/config.yaml \
     bash /build/flatpak.sh /build/config.yaml
 RUN systemctl enable enroll-tpm2.service
-RUN systemctl enable selinux-etc-relabel.service
+# RUN systemctl enable selinux-etc-relabel.service
 RUN sed -i 's/#Storage=auto/Storage=persistent/' /usr/lib/systemd/journald.conf
 
 
