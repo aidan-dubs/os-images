@@ -9,13 +9,11 @@ RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
     bash /build/dnf.sh /build/config.yaml
 
 COPY --from=common tmpfiles.d/gssproxy.conf /usr/lib/tmpfiles.d/gssproxy.conf
-COPY --from=common tmpfiles.d/kdump.conf /usr/lib/tmpfiles.d/kdump.conf
 COPY --from=common tmpfiles.d/logrotate.conf /usr/lib/tmpfiles.d/logrotate.conf
 COPY --from=common tmpfiles.d/libvirt.conf /usr/lib/tmpfiles.d/libvirt.conf
 
 RUN systemctl enable \
         libvirtd.socket \
-        kdump.service \
         smartd.service
 
 COPY --from=cosign cosign.pub /etc/pki/containers/forgejo.pub
