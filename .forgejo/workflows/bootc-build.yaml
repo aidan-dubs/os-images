@@ -52,9 +52,9 @@ jobs:
         run: >
           cosign login "$REGISTRY"
           --username "$BOT_USER" --password "$BOT_TOKEN"
-  volume-check:
+  pre-build:
     runs-on: runner
-    name: Build ${{ inputs.image }}
+    name: Pre-build ${{ inputs.image }}
     container:
       image: ${{ vars.CI_IMAGE }}
       credentials:
@@ -73,9 +73,17 @@ jobs:
       - name: Prune
         run: |
           buildah prune
-          podman image prune -f --filter "until=24h"
+          podman image prune -f --filter "until=8h"
+      - name: Post prune check
+        run: |
+          df -h /var/lib/containers
+          podman system df
+          podman images --all --format "table {{.Repository}}:{{.Tag}}\t{{.ID}}\t{{.Size}}\t{{.CreatedSince}}"
+      - name: Fail for analysis (Temp)
+        run: |
+          exit 1
   build-base:
-    needs: volume-check
+    needs: [pre-build, pre-validate]
     runs-on: runner
     name: Build ${{ inputs.image }}
     container:
