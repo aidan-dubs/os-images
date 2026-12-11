@@ -153,3 +153,24 @@ jobs:
       context: ${{ inputs.context }}
       variant: ${{ matrix.variant }}
       kver: ${{ needs.build-base.outputs.kver }}
+
+  post:
+    runs-on: runner
+    name: Post ${{ inputs.image }}
+    needs: [build-variants, publish-base]
+    if: always()
+    container:
+      image: ${{ vars.CI_IMAGE }}
+      credentials:
+        username: ${{ vars.BOT_USER }}
+        password: ${{ secrets.BOT_TOKEN }}
+      volumes:
+        - cache-${{ inputs.image }}:/var/lib/containers
+    outputs:
+      kver: ${{ steps.get-kver.outputs.kver }}
+    steps:
+      - name: Record current volume contents
+        run: |
+          df -h /var/lib/containers
+          podman system df
+          podman images --all --format "table {{.Repository}}:{{.Tag}}\t{{.ID}}\t{{.Size}}\t{{.CreatedSince}}"
