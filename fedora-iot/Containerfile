@@ -14,6 +14,7 @@ COPY --from=common tmpfiles.d/libvirt.conf /usr/lib/tmpfiles.d/libvirt.conf
 
 RUN systemctl enable \
         libvirtd.socket \
+        cockpit.socket \
         smartd.service
 
 COPY --from=cosign cosign.pub /etc/pki/containers/forgejo.pub

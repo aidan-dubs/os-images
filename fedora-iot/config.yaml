@@ -11,6 +11,12 @@ dnf:
     - topgrade
   base:
     # Hardware and performance monitoring
+    - cockpit-machines
+    - cockpit-networkmanager
+    - cockpit-podman
+    - cockpit-selinux
+    - cockpit-storaged
+    - cockpit-system
     - smartmontools
     - nvme-cli
     - sysstat
