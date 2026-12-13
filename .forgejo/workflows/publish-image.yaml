@@ -139,7 +139,17 @@ jobs:
         run: >
           cosign login "$REGISTRY"
           --username "$BOT_USER" --password "$BOT_TOKEN"
-      - name: Sign image
+      - name: Legacy signing
+        run: >
+          cosign sign --yes
+          --new-bundle-format=false
+          --use-signing-config=false
+          --key env://COSIGN_PRIVATE_KEY
+          "$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}@${{needs.push.outputs.digest}}";
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+      - name: Preferred signing
         run: >
           cosign sign --yes
           --key env://COSIGN_PRIVATE_KEY
