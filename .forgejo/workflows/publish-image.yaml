@@ -112,7 +112,7 @@ jobs:
             "docker://$REPO:$TAG"
           done
 
-          printf "digest=%s\n" "$DIGEST >> "$FORGEJO_OUTPUT"
+          printf "digest=%s\n" "$DIGEST" >> "$FORGEJO_OUTPUT"
       - name: Cleanup
         run: |
           REPO="$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}"
