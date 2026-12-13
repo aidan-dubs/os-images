@@ -87,6 +87,8 @@ jobs:
       - name: Registry Login
         run: >
           buildah login "$REGISTRY"
+          --username "$BOT_USER" --password "$BOT_TOKEN";
+          skopeo login "$REGISTRY"
           --username "$BOT_USER" --password "$BOT_TOKEN"
       - name: Push image
         id: push
@@ -95,15 +97,21 @@ jobs:
           VERSION="${{ needs.rechunk.outputs.image_ver }}"
           STAMP="$(date -u +%Y%m%d-%H%M%S)"
 
-          for TAG in latest "$VERSION" "$STAMP"; do
-            buildah push --digestfile ./digest \
-              --compression-level 1 \
-              --compression-format zstd:chunked \
-              "$REPO:latest" \
-              "docker://$REPO:$TAG"
+          buildah push --digestfile ./digest \
+            --compression-level 1 \
+            --compression-format zstd:chunked \
+            "$REPO:latest" \
+            "docker://$REPO:latest"
+
+          DIGEST="$(cat ./digest)"
+
+          for TAG in "$VERSION" "$STAMP"; do
+            skopeo copy --preserve-digests \
+            "docker://$REPO@$DIGEST" \
+            "docker://$REPO:$TAG"
           done
 
-          printf "digest=%s\n" "$(cat ./digest)" >> "$FORGEJO_OUTPUT"
+          printf "digest=%s\n" "$DIGEST >> "$FORGEJO_OUTPUT"
       - name: Cleanup
         run: |
           REPO="$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}"
