@@ -82,6 +82,8 @@ jobs:
         - cache-${{ inputs.image }}:/var/lib/containers
     outputs:
       digest: ${{ steps.push.outputs.digest }}
+    env:
+      VERSION: ${{ needs.rechunk.outputs.image_ver }}
     steps:
       - uses: actions/checkout@v7
       - name: Registry Login
@@ -94,7 +96,6 @@ jobs:
         id: push
         run: |
           REPO="$REGISTRY/$OWNER/$IMAGE_NAME${VAR:+-$VAR}"
-          VERSION="${{ needs.rechunk.outputs.image_ver }}"
           STAMP="$(date -u +%Y%m%d-%H%M%S)"
 
           buildah push --digestfile ./digest \
