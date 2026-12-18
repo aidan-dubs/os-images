@@ -208,6 +208,7 @@ flatpaks:
   - net.donnybeelo.Convey
   - net.nokyan.Resources
   - org.blender.Blender
+  - org.cockpit_project.CockpitClient
   - org.fedoraproject.MediaWriter
   - org.freecad.FreeCAD
   - org.gimp.GIMP
@@ -215,6 +216,7 @@ flatpaks:
   - org.gnome.Calendar
   - org.gnome.Characters
   - org.gnome.Decibels
+  - org.gnome.Extensions
   - org.gnome.Firmware
   - org.gnome.Fractal
   - org.gnome.Loupe
