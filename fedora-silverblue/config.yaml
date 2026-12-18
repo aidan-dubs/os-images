@@ -178,7 +178,7 @@ gnome:
     - AlphabeticalAppGrid@stuarthayhurst
     - BetterTrayIcons@nexaknight.com
     - auto-adwaita-colors@celiopy
-    - blur-my-shell@aunetx
+    # - blur-my-shell@aunetx
     - caffeine@patapon.info
     - display-brightness-ddcutil@themightydeity.github.com
     - legacyschemeautoswitcher@joshimukul29.gmail.com

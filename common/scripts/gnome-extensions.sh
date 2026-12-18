@@ -14,9 +14,6 @@ SHELL_VER=$(gnome-shell --version | grep -oP '\d+' | head -1)
 echo "GNOME Shell major version: ${SHELL_VER}"
 
 for UUID in "${GNOME_EXTENSION_LIST[@]}"; do
-    case "$UUID" in
-        *gcampax*) continue ;;
-    esac
 
     if ! DL=$(curl -fsSL -G "https://extensions.gnome.org/extension-info/" --data-urlencode "uuid=${UUID}" --data-urlencode "shell_version=${SHELL_VER}" | python3 -c 'import sys,json; print(json.load(sys.stdin)["download_url"])') || [ -z "$DL" ]; then
 
