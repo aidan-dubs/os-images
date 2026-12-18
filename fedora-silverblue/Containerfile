@@ -241,9 +241,9 @@ RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
         vulkan-loader && \
     rm -rf /tmp/rpms
 
-RUN depmod -a "${KVER}" && \
-    ls /lib/modules/${KVER}/extra/nvidia/nvidia.ko*
-
+RUN KVER=$(ls /usr/lib/modules | head -n 1) && \
+    depmod -a "${KVER}" && \
+    find "/lib/modules/${KVER}" -name "nvidia.ko*" | grep -q .
 
 RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
     --mount=type=tmpfs,dst=/var/log \
