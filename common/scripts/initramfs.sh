@@ -2,7 +2,7 @@
 
 plymouth-set-default-theme bgrt
 
-KVER=$(ls /usr/lib/modules | head -n 1)
+KVER=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core | head -n 1)
 
 dracut --no-hostonly \
     --kver "$KVER" \

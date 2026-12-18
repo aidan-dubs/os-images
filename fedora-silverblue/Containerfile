@@ -200,8 +200,7 @@ RUN setfattr -n user.component -v "variant-nvidia" \
         /etc/pki/akmods/certs/* \
         /usr/lib/modules/${KVER}/modules.*
 
-FROM ghcr.io/ublue-os/akmods-nvidia-open:main-45-${KVER} as ublue-kmods
-# FROM ghcr.io/ublue-os/akmods-nvidia-open:main-45-7.3.4-300.fc45.x86_64 as ublue-kmods
+FROM ghcr.io/ublue-os/akmods-nvidia-open:ogc-45 AS ublue-kmods
 FROM base AS nvidia-ublue
 
 ARG KVER
@@ -214,24 +213,18 @@ RUN dnf5 config-manager $DNF_ARGS setopt \
 
 COPY --from=ublue-kmods /rpms /tmp/rpms
 
-# RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
-#     --mount=type=tmpfs,dst=/var/log \
-#     set -euo pipefail && \
-#     TARGET_KVER="7.3.4-300.fc45" && \
-#     CURRENT_KVER=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core | head -n1) && \
-#     if [ "$CURRENT_KVER" != "$TARGET_KVER" ]; then \
-#         dnf5 remove $DNF_ARGS --no-autoremove \
-#             kernel kernel-core kernel-modules kernel-modules-core kernel-modules-extra && \
-#         dnf5 install $DNF_ARGS --refresh --enablerepo=updates-archive \
-#             "kernel-${TARGET_KVER}" \
-#             "kernel-core-${TARGET_KVER}" \
-#             "kernel-modules-${TARGET_KVER}" \
-#             "kernel-modules-core-${TARGET_KVER}" \
-#             "kernel-modules-extra-${TARGET_KVER}"; \
-#     fi
-
 RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
     --mount=type=tmpfs,dst=/var/log \
+    dnf5 remove $DNF_ARGS --no-autoremove \
+        kernel \
+        kernel-core \
+        kernel-modules \
+        kernel-modules-core \
+        kernel-modules-extra && \
+    dnf5 install $DNF_ARGS \
+        /tmp/rpms/kernel/kernel-[0-9]*.rpm \
+        /tmp/rpms/kernel/kernel-core-*.rpm \
+        /tmp/rpms/kernel/kernel-modules-*.rpm && \
     dnf5 install $DNF_ARGS /tmp/rpms/ublue-os/ublue-os-nvidia*.rpm && \
     dnf5 install $DNF_ARGS \
         --enablerepo=fedora-nvidia \
@@ -250,23 +243,6 @@ RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
 RUN depmod -a "${KVER}" && \
     ls /lib/modules/${KVER}/extra/nvidia/nvidia.ko*
 
-# RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
-#     --mount=type=tmpfs,dst=/var/log \
-#     dnf5 install $DNF_ARGS /tmp/rpms/ublue-os/ublue-os-nvidia*.rpm && \
-#     NVIDIA_VER=$(rpm -qp --qf '%{VERSION}' /tmp/rpms/kmods/kmod-nvidia*.rpm | sed 's/\.fc[0-9]*$//') && \
-#     dnf5 install $DNF_ARGS \
-#         --enablerepo=fedora-nvidia \
-#         /tmp/rpms/kmods/kmod-nvidia*.rpm \
-#         "nvidia-driver-${NVIDIA_VER}-*" \
-#         "nvidia-driver-cuda-${NVIDIA_VER}-*" \
-#         "nvidia-driver-cuda-libs-${NVIDIA_VER}-*" \
-#         "nvidia-driver-libs-${NVIDIA_VER}-*.i686" \
-#         libva-nvidia-driver \
-#         libva-utils \
-#         vdpauinfo \
-#         nvtop \
-#         vulkan-loader && \
-#     rm -rf /tmp/rpms
 
 RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
     --mount=type=tmpfs,dst=/var/log \
@@ -276,11 +252,6 @@ RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
         nvidia-container-toolkit-base \
         libnvidia-container-tools \
         libnvidia-container1
-
-# RUN wget https://modules-cdn.eac-prod.on.epicgames.com/service/linux_x64/easyanticheat_eos_setup && \
-#         chmod +x ./easyanticheat_eos_setup && \
-#         HOME=/tmp ./easyanticheat_eos_setup --uid=1000 --immutable=0 install standalone && \
-#         rm ./easyanticheat_eos_setup && rm -rf /tmp/*
 
 RUN install -Dm644 /dev/stdin /usr/lib/bootc/kargs.d/00-nvidia.toml <<'EOF'
 kargs = ["rd.driver.blacklist=nouveau", "modprobe.blacklist=nouveau", "nvidia-drm.modeset=1" , "nvidia-drm.fbdev=1"]
@@ -295,7 +266,8 @@ ADD https://github.com/ublue-os/akmods/raw/main/certs/public_key.der /etc/pki/ak
 RUN --mount=type=bind,from=common,source=scripts/,destination=/build,relabel=shared \
     bash /build/initramfs.sh
 
-RUN setfattr -n user.component -v "variant-nvidia" \
+RUN OGC_KVER=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core | head -n1) && \
+    setfattr -n user.component -v "variant-nvidia" \
         /usr/lib/bootc/kargs.d/00-*.toml \
         /etc/pki/akmods/certs/* \
-        /usr/lib/modules/${KVER}/modules.*
+        /usr/lib/modules/${OGC_KVER}/modules.*
