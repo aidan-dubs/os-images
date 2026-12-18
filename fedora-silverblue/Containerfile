@@ -241,7 +241,7 @@ RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
         vulkan-loader && \
     rm -rf /tmp/rpms
 
-RUN KVER=$(ls /usr/lib/modules | head -n 1) && \
+RUN KVER=$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core) && \
     depmod -a "${KVER}" && \
     find "/lib/modules/${KVER}" -name "nvidia.ko*" | grep -q .
 
