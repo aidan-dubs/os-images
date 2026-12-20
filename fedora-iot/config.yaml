@@ -18,6 +18,8 @@ dnf:
     - cockpit-selinux
     - cockpit-storaged
     - cockpit-system
+    - cockpit-files
+    - cockpit-image-builder
     - smartmontools
     - nvme-cli
     - sysstat
