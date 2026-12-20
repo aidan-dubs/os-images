@@ -19,7 +19,6 @@ dnf:
     - cockpit-storaged
     - cockpit-system
     - cockpit-files
-    - cockpit-image-builder
     - smartmontools
     - nvme-cli
     - sysstat
@@ -29,7 +28,6 @@ dnf:
     - gdu
     - du-dust
     - iotop
-    - image-builder
     - atop
     # Basic CLI Tools
     - vim
