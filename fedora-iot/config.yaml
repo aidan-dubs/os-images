@@ -29,6 +29,7 @@ dnf:
     - gdu
     - du-dust
     - iotop
+    - image-builder
     - atop
     # Basic CLI Tools
     - vim
