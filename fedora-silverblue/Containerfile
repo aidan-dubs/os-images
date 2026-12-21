@@ -217,6 +217,7 @@ COPY --from=ublue-kmods /kernel-rpms /tmp/kernel-rpms
 RUN --mount=type=cache,id=libdnf5,dst=/var/cache/libdnf5 \
     --mount=type=tmpfs,dst=/var/log \
     dnf5 remove $DNF_ARGS --no-autoremove \
+        --setopt=protect_running_kernel=0 \
         kernel \
         kernel-core \
         kernel-modules \
