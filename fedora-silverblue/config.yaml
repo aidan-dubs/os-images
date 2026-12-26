@@ -84,6 +84,8 @@ dnf:
     - deskflow
     - syncthing
     - steam
+    - gamescope-session-steam
+    - gamescope-session
     - gamescope
     - mangohud
     - discord

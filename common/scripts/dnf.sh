@@ -24,6 +24,8 @@ dnf5 install "${DNF_ARGS[@]}" \
     "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm" \
     "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm"
 
+dnf5 install "${DNF_ARGS[@]}" --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com/terra$releasever' terra-release terra-gpg-keys
+
 dnf5 remove "${DNF_ARGS[@]}" "${DNF_REMOVE[@]}"
 printf '\nexcludepkgs=%s\n' "$(IFS=,; printf '%s' "${DNF_REMOVE[*]}")" \
     >> /etc/dnf/dnf.conf
