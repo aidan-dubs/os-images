@@ -26,6 +26,8 @@ dnf5 install "${DNF_ARGS[@]}" \
 
 dnf5 install "${DNF_ARGS[@]}" --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com/terra$releasever' terra-release terra-gpg-keys
 
+dnf5 config-manager "${DNF_ARGS[@]}" setopt terra.excludepkgs="ghostty*"
+
 dnf5 remove "${DNF_ARGS[@]}" "${DNF_REMOVE[@]}"
 printf '\nexcludepkgs=%s\n' "$(IFS=,; printf '%s' "${DNF_REMOVE[*]}")" \
     >> /etc/dnf/dnf.conf
