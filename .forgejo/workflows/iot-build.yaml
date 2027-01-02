@@ -16,7 +16,7 @@ on:
       - "cosign/**"
       - "fedora-iot/**"
 concurrency:
-  cancel-in-progress: false
+  cancel-in-progress: true
   group: image-building
 enable-email-notifications: true
 jobs:
