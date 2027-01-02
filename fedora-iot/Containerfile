@@ -1,4 +1,4 @@
-FROM quay.io/fedora/fedora-iot:45-x86_64@sha256:fe7641019ef8ead02e22865d97e76181b007df9c8ed6815b54d477b4067f86e8 as base
+FROM quay.io/fedora/fedora-iot:45-x86_64@sha256:585da877459dc38cb54601b7a7931ad50d2dbd50fd7af07fb097a17da4c9e479 as base
 
 RUN echo -e "max_parallel_downloads=20" >> /etc/dnf/dnf.conf
 
