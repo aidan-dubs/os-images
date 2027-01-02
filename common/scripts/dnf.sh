@@ -27,9 +27,11 @@ dnf5 install "${DNF_ARGS[@]}" \
     "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm" \
     "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm"
 
-dnf5 remove "${DNF_ARGS[@]}" "${DNF_REMOVE[@]}"
-printf '\nexcludepkgs=%s\n' "$(IFS=,; printf '%s' "${DNF_REMOVE[*]}")" \
-    >> /etc/dnf/dnf.conf
+if ((${#DNF_REMOVE[@]})); then
+    dnf5 remove "${DNF_ARGS[@]}" "${DNF_REMOVE[@]}"
+    printf '\nexcludepkgs=%s\n' "$(IFS=,; printf '%s' "${DNF_REMOVE[*]}")" \
+        >> /etc/dnf/dnf.conf
+fi
 
 rpm --import https://packages.microsoft.com/keys/microsoft.asc
 
@@ -101,14 +103,16 @@ if yq -e '.dnf.multimedia' $CONFIG_FILE &>/dev/null ; then
 fi
 
 mkdir -p /var/opt /usr/lib/opt
-dnf5 install "${DNF_ARGS[@]}" --allowerasing "${DNF_BASE[@]}" "${DNF_COPR_PACKAGES[@]}"
+if ((${#DNF_BASE[@]} || ${#DNF_COPR_PACKAGES[@]})); then
+    dnf5 install "${DNF_ARGS[@]}" --allowerasing "${DNF_BASE[@]}" "${DNF_COPR_PACKAGES[@]}"
+fi
 for dir in /var/opt/*/; do
     [ -d "$dir" ] || continue
     name=$(basename "$dir")
     mv "$dir" "/usr/lib/opt/$name"
 done
 
-if yq -e '.dnf.latex' $CONFIG_FILE &>/dev/null ; then
+if ((${#DNF_LATEX[@]})); then
     dnf5 install "${DNF_ARGS[@]}" \
         --setopt=tsflags=nodocs \
         "${DNF_LATEX[@]}"
@@ -131,6 +135,8 @@ if yq -e '.dnf.netbird-ui' $CONFIG_FILE &>/dev/null ; then
     rpm -q netbird-ui
 fi
 
-dnf5 install "${DNF_ARGS[@]}" \
-    --setopt=tsflags=nodocs \
-    "${DNF_FROM_URL[@]}"
+if ((${#DNF_FROM_URL[@]})); then
+    dnf5 install "${DNF_ARGS[@]}" \
+        --setopt=tsflags=nodocs \
+        "${DNF_FROM_URL[@]}"
+fi
