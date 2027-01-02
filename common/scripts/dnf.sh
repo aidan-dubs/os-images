@@ -4,7 +4,7 @@ set -euo pipefail
 CONFIG_FILE=$1
 DNF_ARGS=(--assumeyes --setopt=keepcache=1 --setopt=max_parallel_downloads=20)
 
-dnf5 install "${DNF_ARGS[@]}" yq
+dnf5 install "${DNF_ARGS[@]}" yq 'dnf5-command(config-manager)'
 
 read_yq_list() {
     local expression=$1
