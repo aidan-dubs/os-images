@@ -1,0 +1,29 @@
+run-name: Base Workflow
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 7 * * *"
+  push:
+    branches:
+      - main
+    paths:
+      - ".forgejo/ci-buildah/**"
+      - ".forgejo/scripts/**"
+      - ".forgejo/workflows/bootc-build-fast.yaml"
+      - ".forgejo/workflows/bootc-build.yaml"
+      - ".forgejo/workflows/base-build.yaml"
+      - "common/scripts/dnf.sh"
+      - "cosign/**"
+      - "fedora-iot/**"
+concurrency:
+  cancel-in-progress: false
+  group: image-building
+enable-email-notifications: true
+jobs:
+  build:
+    name: Build Base
+    uses: ./.forgejo/workflows/bootc-build.yaml
+    secrets: inherit
+    with:
+      image: base
+      context: fedora-base
