@@ -24,15 +24,22 @@ dnf5 install "${DNF_ARGS[@]}" \
     "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm" \
     "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm"
 
-dnf5 install "${DNF_ARGS[@]}" --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com/terra$releasever' terra-release terra-gpg-keys
-
-dnf5 config-manager "${DNF_ARGS[@]}" setopt terra.excludepkgs="ghostty*"
-
 dnf5 remove "${DNF_ARGS[@]}" "${DNF_REMOVE[@]}"
 printf '\nexcludepkgs=%s\n' "$(IFS=,; printf '%s' "${DNF_REMOVE[*]}")" \
     >> /etc/dnf/dnf.conf
 
 rpm --import https://packages.microsoft.com/keys/microsoft.asc
+
+dnf5 "${DNF_ARGS[@]}" config-manager addrepo \
+    --id=terra \
+    --save-filename=terra \
+    --set='name=Terra $releasever' \
+    --set='metalink=https://tetsudou.fyralabs.com/metalink?repo=terra$releasever&arch=$basearch' \
+    --set=enabled=1 \
+    --set=gpgcheck=1 \
+    --set='gpgkey=https://repos.fyralabs.com/terra$releasever/key.asc'
+
+dnf5 config-manager "${DNF_ARGS[@]}" setopt terra.excludepkgs="ghostty*"
 
 dnf5 "${DNF_ARGS[@]}" config-manager addrepo \
     --id=code \
