@@ -1,4 +1,4 @@
-FROM podman pull quay.io/fedora/fedora-bootc:45@sha256:637fb3e558aac37ad60cabddb3d5342616696875414c180b50ab4eeea11c14f6 as base
+FROM quay.io/fedora/fedora-bootc:45@sha256:637fb3e558aac37ad60cabddb3d5342616696875414c180b50ab4eeea11c14f6 as base
 
 RUN echo -e "max_parallel_downloads=20" >> /etc/dnf/dnf.conf
 
