@@ -12,7 +12,7 @@ on:
       variants:
         description: "Variants to build (single quoated json arr)"
         required: false
-        default: ""
+        default: "[]"
         type: string
 
 env:
