@@ -33,11 +33,11 @@ rpm --import https://packages.microsoft.com/keys/microsoft.asc
 dnf5 "${DNF_ARGS[@]}" config-manager addrepo \
     --id=terra \
     --save-filename=terra \
-    --set='name=Terra $releasever' \
-    --set='metalink=https://tetsudou.fyralabs.com/metalink?repo=terra$releasever&arch=$basearch' \
+    --set=name="Terra $releasever" \
+    --set=metalink="https://tetsudou.fyralabs.com/metalink?repo=terra$releasever&arch=$basearch" \
     --set=enabled=1 \
     --set=gpgcheck=1 \
-    --set='gpgkey=https://repos.fyralabs.com/terra$releasever/key.asc'
+    --set=gpgkey=https://repos.fyralabs.com/terra$releasever/key.asc
 
 dnf5 config-manager "${DNF_ARGS[@]}" setopt terra.excludepkgs="ghostty*"
 
