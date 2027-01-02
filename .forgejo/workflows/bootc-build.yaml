@@ -157,7 +157,7 @@ jobs:
   post:
     runs-on: runner
     name: Post ${{ inputs.image }}
-    needs: [build-variants, publish-base]
+    needs: ${{ inputs.variants != '[]' && '[build-variants, publish-base]' || '[publish-base]' }}
     if: always()
     container:
       image: ${{ vars.CI_IMAGE }}
