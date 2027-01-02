@@ -1,5 +1,5 @@
 ARG KVER
-FROM quay.io/fedora/fedora-silverblue:45 as base
+FROM quay.io/fedora/fedora-silverblue:45-x86_64@sha256:bcc9301d03c387ccfcb3d54722ce6b0b38f518a34bd0e19a12508240e7f6591a as base
 
 RUN echo -e "max_parallel_downloads=20" >> /etc/dnf/dnf.conf
 

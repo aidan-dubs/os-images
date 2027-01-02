@@ -1,5 +1,5 @@
 ARG KVER
-FROM quay.io/fedora/fedora-kinoite:45 as base
+FROM quay.io/fedora/fedora-kinoite:45-x86_64@sha256:94c7bfc64839c85516e27be93857684283bf994916b833dcc0aff39fcc4a4f02 as base
 
 RUN echo -e "max_parallel_downloads=20" >> /etc/dnf/dnf.conf
 
